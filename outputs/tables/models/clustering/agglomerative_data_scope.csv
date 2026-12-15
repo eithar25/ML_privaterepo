@@ -1,0 +1,2 @@
+rows_total,rows_allowed,rows_excluded_after_test_start,scope_rule,preprocessing_fitted_on,selection_sample,evaluation_sample
+53042,41754,11288,ArrivalDate < 2017-05-01 (split.test_start); test period never read,allowed rows only,6000,8000

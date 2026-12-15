@@ -1,0 +1,13 @@
+,rows
+exact duplicates (31 source columns identical),25902
+zero guests (adults+children+babies = 0),167
+zero nights,331
+ADR == 0,1208
+ADR == 0 and not Complementary,700
+ADR > 1000,1
+Babies >= 3,2
+MarketSegment / DistributionChannel == 'Undefined',4
+PreviousCancellations > 0 but not a repeated guest,4647
+negative values in any numeric column,0
+unparsed arrival dates,0
+ArrivalDateWeekNumber != ISO week of the date,42689

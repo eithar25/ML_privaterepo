@@ -1,0 +1,6 @@
+step,rows_remaining
+start,79330
+drop exact duplicates (all 31 source columns identical),53428
+drop bookings with zero guests,53274
+drop bookings with zero nights (administrative records),53043
+drop ADR > 1000 (entry error),53042

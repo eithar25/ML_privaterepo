@@ -1,0 +1,6 @@
+model_family,models,scaled_pipeline,numeric_treatment,categorical_treatment,rationale
+tree / boosting,"Decision Tree, Random Forest, XGBoost, HistGradientBoosting",False,median impute only,one-hot (levels with < min_category_frequency pooled); target encoding only where the ablation justified it,splits are invariant to monotone transforms and scale; clipping/log would only discard information
+linear,Linear / Logistic Regression,True,median impute -> winsorise p99.9 (+ log1p on skewed counts) -> standardise,one-hot (+ target encoding only where justified),coefficients and regularisation depend on scale; skew and the ADR tail distort fits
+distance / kernel / neural,"KNN, SVM (RBF), MLP",True,same as linear,same as linear,"distances, kernels and gradient steps are dominated by the largest-scale feature without standardisation"
+probabilistic,Gaussian Naive Bayes,True,same as linear (log1p makes count features closer to Gaussian),same as linear,per-feature Gaussian likelihood is a poor fit for raw heavy-tailed counts
+clustering,"K-Means, Agglomerative, DBSCAN, GMM",True,"same as linear (fitted on all cleaned rows: unsupervised, no label)",one-hot only; NEVER target-encoded,Euclidean proximity requires comparable scales; a supervised encoder would feed the outcome into the segments

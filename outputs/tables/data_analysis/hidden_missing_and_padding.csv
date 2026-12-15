@@ -1,0 +1,8 @@
+column,pandas_detects_missing,NULL_strings_after_strip,values_with_padding
+Meal,0,0,79330
+Country,24,0,0
+ReservedRoomType,0,0,79330
+AssignedRoomType,0,0,79330
+DepositType,0,0,79330
+Agent,0,8131,79330
+Company,0,75641,79330

@@ -1,0 +1,5 @@
+run,n_train,n_validation,n_features,top_feature,top_impurity_share,drop_before_next,roc_auc,average_precision
+project_default,4500,2000,20,LeadTime,0.2728749266783448,,0.8083205104918831,0.6359240200701076
+conservative_reference,4500,2000,20,LeadTime,0.2728749266783448,,0.8083205104918831,0.6359240200701076
+quarantine_round_0,4500,2000,37,ReservationStatus,0.9951525319185792,ReservationStatus,1.0,1.0
+quarantine_round_1,4500,2000,36,TotalOfSpecialRequests,0.16625459272618015,,0.8366958307773327,0.6829876475992899

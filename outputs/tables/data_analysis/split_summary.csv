@@ -1,0 +1,4 @@
+,rows,first,last,cancel_rate,mean_ADR
+train,33028,2015-07-01,2016-12-31,0.278,105.03
+val,8726,2017-01-01,2017-04-30,0.328,105.42
+test (locked),11288,2017-05-01,2017-08-31,locked,locked

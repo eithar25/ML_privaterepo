@@ -1,0 +1,3 @@
+selection_sample,seed,linkage,metric,k,matches_primary
+primary,42,ward,euclidean,2,True
+repeat,45,ward,euclidean,2,True

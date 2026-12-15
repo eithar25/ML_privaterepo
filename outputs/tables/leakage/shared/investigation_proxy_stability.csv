@@ -1,0 +1,24 @@
+half_year,value,rows,cancel_rate,feature
+2015 H2,No prior cancels,5836,0.13639479095270735,RawHistory
+2015 H2,"Positive, not repeat",563,1.0,RawHistory
+2015 H2,"Positive, repeat",81,0.7530864197530864,RawHistory
+2016 H1,No prior cancels,11801,0.26379120413524276,RawHistory
+2016 H1,"Positive, not repeat",97,0.9896907216494846,RawHistory
+2016 H1,"Positive, repeat",121,0.1652892561983471,RawHistory
+2016 H2,No prior cancels,14406,0.3123698458975427,RawHistory
+2016 H2,"Positive, not repeat",26,1.0,RawHistory
+2016 H2,"Positive, repeat",97,0.17525773195876287,RawHistory
+2017 H1,No prior cancels,8646,0.32986352070321534,RawHistory
+2017 H1,"Positive, repeat",80,0.1125,RawHistory
+2015 H2,No Deposit,6278,0.19480726345970054,DepositType
+2015 H2,Non Refund,199,0.9899497487437185,DepositType
+2015 H2,Refundable,3,0.0,DepositType
+2016 H1,No Deposit,11849,0.25934678031901426,DepositType
+2016 H1,Non Refund,169,0.9230769230769231,DepositType
+2016 H1,Refundable,1,0.0,DepositType
+2016 H2,No Deposit,14339,0.30420531417811564,DepositType
+2016 H2,Non Refund,189,0.9523809523809523,DepositType
+2016 H2,Refundable,1,1.0,DepositType
+2017 H1,No Deposit,8597,0.31790159357915554,DepositType
+2017 H1,Non Refund,126,1.0,DepositType
+2017 H1,Refundable,3,0.6666666666666666,DepositType

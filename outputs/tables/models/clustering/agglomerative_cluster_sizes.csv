@@ -1,0 +1,11 @@
+model,cluster,n_bookings
+baseline,1,1656
+baseline,3,1471
+baseline,5,1007
+baseline,0,969
+baseline,4,845
+baseline,7,784
+baseline,6,724
+baseline,2,544
+tuned,0,7216
+tuned,1,784

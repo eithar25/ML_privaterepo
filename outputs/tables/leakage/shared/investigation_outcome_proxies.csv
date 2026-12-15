@@ -1,0 +1,21 @@
+split,value,rows,cancel_rate,feature
+Train,Canceled,8632,1.0,ReservationStatus
+Train,Check-Out,23836,0.0,ReservationStatus
+Train,No-Show,560,1.0,ReservationStatus
+Validation,Canceled,2781,1.0,ReservationStatus
+Validation,Check-Out,5865,0.0,ReservationStatus
+Validation,No-Show,80,1.0,ReservationStatus
+Train,No Deposit,32466,0.2666789872481981,DepositType
+Train,Non Refund,557,0.9569120287253142,DepositType
+Train,Refundable,5,0.2,DepositType
+Validation,No Deposit,8597,0.31790159357915554,DepositType
+Validation,Non Refund,126,1.0,DepositType
+Validation,Refundable,3,0.6666666666666666,DepositType
+Train,Positive,1373,0.0,ParkingRequested
+Train,Zero,31655,0.2903806665613647,ParkingRequested
+Validation,Positive,262,0.0,ParkingRequested
+Validation,Zero,8464,0.33801984877126656,ParkingRequested
+Train,Different,4577,0.052873060956958706,RoomChanged
+Train,Same,28451,0.31457593757688657,RoomChanged
+Validation,Different,686,0.04081632653061224,RoomChanged
+Validation,Same,8040,0.352363184079602,RoomChanged

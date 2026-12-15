@@ -1,0 +1,4 @@
+,rows,cancel_rate
+PrevCancel = 0,40689,0.277
+"PrevCancel > 0, NOT repeated (contradicts the flag)",686,0.999
+"PrevCancel > 0, repeated guest",379,0.282

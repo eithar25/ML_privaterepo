@@ -1,0 +1,5 @@
+run,R2,MAE,RMSE,n_features,note
+linear baseline,0.6660374274071765,15.477931756819851,21.609668583185925,18,project default pipeline
+linear + residual forest,0.7013260638977583,14.964687290183429,20.436092987789607,18,300 trees on 26226 out-of-fold rows
+control: constant shift only,0.7370469003844644,13.608689331057464,19.175131665386903,18,"baseline + mean out-of-fold residual, no forest"
+linear + regularised residual forest (leaf 20),0.7212386681079019,14.405692844795214,19.743105801636002,18,"300 trees, min_samples_leaf=20, same protocol"

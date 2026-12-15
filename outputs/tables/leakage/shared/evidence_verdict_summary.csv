@@ -1,0 +1,35 @@
+column,classification,classification_tier,classification_structural,regression,regression_tier,regression_structural,clustering,clustering_tier,clustering_structural
+ADR,unverified,provenance,,target,the task's own label,task label,unverified,provenance,
+IsCanceled,target,the task's own label,task label,outcome_derived,proven from data,crosstab is 1:1 with the label,outcome_derived,proven from data,crosstab is 1:1 with the label
+LifeDays,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes
+ReservationStatus,outcome_derived,proven from data,reproduces the label,outcome_derived,proven from data,reproduces the label,outcome_derived,proven from data,reproduces the label
+PreviousCancellations,outcome_derived,proven from data,logically impossible history,outcome_derived,proven from data,logically impossible history,outcome_derived,proven from data,logically impossible history
+ReservationStatusDate,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes
+StatusDaysFromArrival,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes,outcome_derived,proven from data,sign separates the classes
+RequiredCarParkingSpaces,post_booking_suspected,"structural asymmetry, recording time not proven",value only recorded for one class,post_booking_suspected,"structural asymmetry, recording time not proven",value only recorded for one class,post_booking_suspected,"structural asymmetry, recording time not proven",value only recorded for one class
+AssignedRoomType,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals
+RoomMismatch,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals,post_booking_suspected,"structural asymmetry, recording time not proven",recorded only for arrivals
+ArrivalDateWeekNumber,quality,proven from data,data defect,quality,proven from data,data defect,quality,proven from data,data defect
+Company,quality,proven from data,data defect,quality,proven from data,data defect,quality,proven from data,data defect
+IsRepeatedGuest,unverified,provenance,shares the contaminated history snapshot,unverified,provenance,shares the contaminated history snapshot,unverified,provenance,shares the contaminated history snapshot
+BookingChanges,unverified,provenance,,unverified,provenance,,unverified,provenance,
+PreviousBookingsNotCanceled,unverified,provenance,shares the contaminated history snapshot,unverified,provenance,shares the contaminated history snapshot,unverified,provenance,shares the contaminated history snapshot
+TotalOfSpecialRequests,unverified,provenance,,unverified,provenance,,unverified,provenance,
+DepositType,unverified,provenance,,unverified,provenance,,unverified,provenance,
+DaysInWaitingList,unverified,provenance,,unverified,provenance,,unverified,provenance,
+MarketSegment,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Agent,legitimate,association only,,legitimate,association only,,legitimate,association only,
+DistributionChannel,legitimate,association only,,legitimate,association only,,legitimate,association only,
+StaysInWeekNights,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Adults,legitimate,association only,,legitimate,association only,,legitimate,association only,
+LeadTime,legitimate,association only,,legitimate,association only,,legitimate,association only,
+StaysInWeekendNights,legitimate,association only,,legitimate,association only,,legitimate,association only,
+ReservedRoomType,legitimate,association only,,legitimate,association only,,legitimate,association only,
+CustomerType,legitimate,association only,,legitimate,association only,,legitimate,association only,
+ArrivalDateMonth,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Children,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Meal,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Babies,legitimate,association only,,legitimate,association only,,legitimate,association only,
+Country,legitimate,association only,,legitimate,association only,,legitimate,association only,
+ArrivalDateYear,legitimate,association only,,legitimate,association only,,legitimate,association only,
+ArrivalDateDayOfMonth,legitimate,association only,,legitimate,association only,,legitimate,association only,

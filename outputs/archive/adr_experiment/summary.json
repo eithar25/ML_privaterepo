@@ -1,0 +1,72 @@
+{
+  "train_rows": 32806,
+  "val_rows": 8707,
+  "oof_rows": 26226,
+  "warmup_rows": 6580,
+  "boundaries_moved_to_whole_days": 4,
+  "baseline": {
+    "R2": 0.6660374274071765,
+    "MAE": 15.477931756819851,
+    "RMSE": 21.609668583185925
+  },
+  "residual_forest": {
+    "R2": 0.7013260638977583,
+    "MAE": 14.964687290183429,
+    "RMSE": 20.436092987789607
+  },
+  "constant_shift_control": {
+    "R2": 0.7370469003844644,
+    "MAE": 13.608689331057464,
+    "RMSE": 19.175131665386903
+  },
+  "regularised_forest": {
+    "R2": 0.7212386681079019,
+    "MAE": 14.405692844795214,
+    "RMSE": 19.743105801636002
+  },
+  "baseline_signed_error_val": 10.403752910361195,
+  "forest_signed_error_val": 8.140667716460364,
+  "delta": {
+    "dR2": 0.03528863649058178,
+    "dMAE": -0.5132444666364222,
+    "dRMSE": -1.1735755953963185
+  },
+  "bootstrap": {
+    "dR2_ci": [
+      0.02579167856877681,
+      0.0448043974677816
+    ],
+    "dMAE_ci": [
+      -0.7453681450677022,
+      -0.29975129999028194
+    ],
+    "dRMSE_ci": [
+      -1.5110148235080578,
+      -0.840682117883252
+    ],
+    "p_b_better_R2": 1.0
+  },
+  "test_rows_never_read": 11266,
+  "features_numeric": [
+    "LeadTime",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "TotalNights",
+    "TotalGuests",
+    "HasCompany"
+  ],
+  "features_categorical": [
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "CustomerType",
+    "Agent",
+    "ArrivalMonth",
+    "ArrivalDOW"
+  ]
+}

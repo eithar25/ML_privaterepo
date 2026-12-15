@@ -1,0 +1,13 @@
+,n_unique
+DepositType,3
+ReservationStatus,3
+CustomerType,4
+Meal,4
+DistributionChannel,5
+MarketSegment,8
+ReservedRoomType,8
+AssignedRoomType,9
+ArrivalDateMonth,12
+Country,166
+Company,207
+Agent,223

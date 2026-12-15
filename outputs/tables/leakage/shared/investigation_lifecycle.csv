@@ -1,0 +1,32 @@
+column,lifecycle,risk,explanation,classification,regression,clustering
+IsCanceled,Outcome / final snapshot,direct,Final label for classification; unavailable for quote-time regression and booking-time clustering.,target only,exclude,exclude
+LeadTime,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,feature
+ArrivalDateYear,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,"derived only: ArrivalMonth, ArrivalDOW","derived only: ArrivalMonth, ArrivalDOW",not selected
+ArrivalDateMonth,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,"derived only: ArrivalMonth, ArrivalDOW","derived only: ArrivalMonth, ArrivalDOW",not selected
+ArrivalDateWeekNumber,Creation/quote (intended),quality,"Disagrees with the ISO week of the arrival date in about half the rows; month, weekday and ISO week are derived from the date instead.",exclude,exclude,exclude
+ArrivalDateDayOfMonth,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,"derived only: ArrivalMonth, ArrivalDOW","derived only: ArrivalMonth, ArrivalDOW",not selected
+StaysInWeekendNights,Creation/quote (intended),snapshot check,"Planned stay can be known at booking, but recorded last value can reflect amendments.",feature,feature,derived only: TotalNights
+StaysInWeekNights,Creation/quote (intended),snapshot check,"Planned stay can be known at booking, but recorded last value can reflect amendments.",feature,feature,derived only: TotalNights
+Adults,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,derived only: TotalGuests
+Children,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,"derived only: TotalGuests, HasKids"
+Babies,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,"derived only: TotalGuests, HasKids"
+Meal,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,not selected
+Country,Creation/quote (intended),none,High cardinality (166 levels); would dominate a distance-based clustering.,feature,feature,exclude
+MarketSegment,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,feature
+DistributionChannel,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,not selected
+IsRepeatedGuest,Creation/quote (intended),snapshot check,"May be known at booking from prior history, but verify snapshot semantics.",feature,feature,feature
+PreviousCancellations,Creation/quote (intended),indirect,Raw counter is inconsistent for some non-repeat guests; even repaired history needs point-in-time verification.,derived only: PreviousCancellationsAdj,derived only: PreviousCancellationsAdj,derived only: PreviousCancellationsAdj
+PreviousBookingsNotCanceled,Creation/quote (intended),snapshot check,Historical aggregate; verify it uses only earlier bookings and outcomes known then.,feature,feature,feature
+ReservedRoomType,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,not selected
+AssignedRoomType,Outcome / final snapshot,indirect,"Final assigned room, not the originally reserved room; not guaranteed before quote/creation.",exclude,exclude,exclude
+BookingChanges,During booking / snapshot uncertain,temporal,"Amendments accumulate between booking and check-in/cancellation, so the final count is not known at the prediction point; amendments also change the final ADR.",exclude,exclude,exclude
+DepositType,Creation/quote (intended),monitored,Strong booking-policy signal; verify the stored code predates cancellation or any later payment decision.,feature,feature,exclude
+Agent,Creation/quote (intended),none,High cardinality identifier (224 levels); not meaningful in a distance metric.,feature,feature,exclude
+Company,Creation/quote (intended),quality,95% missing identifier; replaced by the HasCompany flag.,derived only: HasCompany,derived only: HasCompany,exclude
+DaysInWaitingList,During booking / snapshot uncertain,monitored,"Final wait duration is available at confirmation, not necessarily when the request is created or priced.",feature,feature,exclude
+CustomerType,Creation/quote (intended),snapshot check,Expected booking-time value; H2 does not provide version histories.,feature,feature,feature
+ADR,During booking / snapshot uncertain,monitored,Stored revenue per night can change after quote. Use only a verified quote snapshot as a booking-time feature.,feature,target only,feature
+RequiredCarParkingSpaces,During booking / snapshot uncertain,indirect,Request can exist early; the supplied values look outcome-dependent. Timing not verified.,exclude,exclude,exclude
+TotalOfSpecialRequests,During booking / snapshot uncertain,temporal,Requests accumulate after booking and are far fewer for cancelled bookings.,exclude,exclude,exclude
+ReservationStatus,Outcome / final snapshot,direct,Final outcome; Check-Out versus Canceled/No-Show reveals IsCanceled.,exclude,exclude,exclude
+ReservationStatusDate,Outcome / final snapshot,direct,Final status timestamp; unavailable before the outcome.,exclude,exclude,exclude

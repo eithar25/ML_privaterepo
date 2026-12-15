@@ -1,0 +1,290 @@
+# ---------------------------------------------------------------------------
+# CSE382 City Hotel (H2) - single source of truth for every experiment setting.
+# Revised after an independent leakage investigation (src/leakage/independent.py):
+# every decision below is tied to evidence you can re-run, not to the old audit.
+#   python main.py evidence     # independent scan of all 31 columns, three tasks
+#   python main.py audit --quick
+# ---------------------------------------------------------------------------
+project:
+  seed: 42
+
+paths:
+  raw_data: data/H2.csv
+  artifacts: artifacts
+  outputs: outputs
+
+data:
+  expected_rows: 79330
+  expected_columns: 31
+  drop_exact_duplicates: true      # no booking id exists; see report section 3.3 for the justification
+  drop_zero_guest_rows: true       # Adults + Children + Babies == 0
+  drop_zero_night_rows: true       # 0 nights + ADR 0: administrative records, not stays
+  max_adr: 1000                    # one entry of 5400 (next largest 510) is treated as an entry error
+
+split:
+  strategy: temporal               # chronological by ArrivalDate (cancellation rate drifts over time)
+  val_start: "2017-01-01"          # train: arrival < val_start
+  test_start: "2017-05-01"         # val: [val_start, test_start); test: >= test_start
+  cv_folds: 4                      # expanding-window TimeSeriesSplit inside the training set
+  test_locked: true                # the final test set stays untouched in Milestone 1
+
+preprocessing:
+  min_category_frequency: 30       # rarer levels are pooled into one "infrequent" column
+  winsor_upper: 0.999              # clip limit learned on training rows only (scaled models)
+  winsorize_only:
+    - ADR
+  high_cardinality:
+    cv: 5                          # cross-fitted target encoding; never used for clustering
+  skewed_for_log1p:
+    - LeadTime
+    - StaysInWeekendNights
+    - StaysInWeekNights
+    - Children
+    - Babies
+    - DaysInWaitingList
+    - TotalNights
+    - TotalGuests
+
+# Settings of the independent evidence scan (src/leakage/independent.py).
+evidence:
+  delta_threshold:                 # smallest gain that counts as "this column is worth something"
+    classification: 0.003          # AUC
+    regression: 0.002              # R2
+  quick_rows: 12000                # training rows used by `python main.py evidence --quick`
+
+# Feature lists: only columns whose value exists when the booking is created (or when the price is quoted).
+# Everything removed here is listed in `leakage_register` with the evidence that removed it.
+tasks:
+  classification:
+    target: IsCanceled
+    prediction_point: "the moment the booking is created, before any amendment, cancellation, check-in or payment outcome"
+    numeric: [LeadTime, StaysInWeekendNights, StaysInWeekNights, Adults, Children, Babies,
+              TotalNights, TotalGuests, HasCompany, HasAgent, WeekendNightRatio]
+    categorical: [Meal, Country, MarketSegment, DistributionChannel, ReservedRoomType,
+                  CustomerType, Agent, ArrivalMonth, ArrivalDOW]
+    # Removed and why (full evidence: outputs/tables/evidence_features_classification.csv):
+    #   IsCanceled, ReservationStatus, ReservationStatusDate   -> label / reproduces the label
+    #   AssignedRoomType, RoomMismatch, RequiredCarParkingSpaces -> recorded only for guests who arrive
+    #   PreviousCancellations                                   -> contaminated history: a positive count on 686 unique
+    #                                                              bookings flagged as not repeated (4,647 rows before
+    #                                                              de-duplication), 99.9% canceled
+    #   ADR, DaysInWaitingList, BookingChanges, TotalOfSpecialRequests,
+    #   IsRepeatedGuest, PreviousBookingsNotCanceled, DepositType -> timing unverified (post-creation, shared snapshot,
+    #                                                              or no version history to confirm the original term)
+    #   ArrivalDateWeekNumber, Company                          -> redundant with the arrival date / too sparse;
+    #                                                              replaced by the ISO week and by HasCompany
+    target_encode: []               # ablation: target encoding lowered validation AUC -> pooled one-hot kept
+
+  regression:
+    target: ADR
+    prediction_point: "the moment the booking is quoted/created: the price must be predictable from what the customer asks for"
+    drop_non_complementary_zero_adr: true
+    numeric: [LeadTime, StaysInWeekendNights, StaysInWeekNights, Adults, Children, Babies,
+              TotalNights, TotalGuests, HasCompany]
+    categorical: [Meal, Country, MarketSegment, DistributionChannel, ReservedRoomType,
+                  CustomerType, Agent, ArrivalMonth, ArrivalDOW]
+    # Removed: ADR (target); IsCanceled, ReservationStatus, ReservationStatusDate (outcome);
+    #   AssignedRoomType, RoomMismatch, RequiredCarParkingSpaces (recorded at check-in);
+    #   BookingChanges, TotalOfSpecialRequests (accumulate after booking);
+    #   DaysInWaitingList (known at confirmation, not at creation);
+    #   IsRepeatedGuest, PreviousBookingsNotCanceled, PreviousCancellations (unverified / contaminated history);
+    #   DepositType (no version history to confirm the original term).
+    # TotalGuests and ReservedRoomType stay: guests and the reserved room type are known when the price is quoted.
+    # ArrivalDateYear is NOT in the list above: it enters the linear model only, through `model_additions` below.
+    target_encode: []
+    # Model-scoped additions: a column listed here enters ONLY the named model's feature list, never the shared list above.
+    # LinearRegression gets the numeric arrival year: it is known when the booking is made, and it captures the price-level
+    # rise that trees cannot extrapolate. Measured on validation: R2 0.666 -> 0.727, MAE 15.48 -> 14.02, but the whole gain
+    # comes from April (January-March get worse) and the model has to be re-trained as new years arrive. Every other
+    # regression model keeps the 18-feature list. The no-year arm stays runnable on its own: `python compare_arrival_year.py`.
+    model_additions:
+      linear_regression:
+        numeric: [ArrivalDateYear]
+
+  clustering:
+    target: null
+    analysis_point: "booking time: segments are described only by what is known when the booking is made"
+    numeric: [LeadTime, TotalNights, TotalGuests, HasKids]
+    categorical: [MarketSegment, CustomerType]
+    # No price column here: ADR is the regression target and its stored value is a final-snapshot number, so it is not a
+    # booking-time segmentation feature. A price-tier view is a separate optional analysis (group the same segments by
+    # ADR afterwards), never an input to the segments.
+    baseline_k: 8
+    k_sweep: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    silhouette_sample: 10000
+    # Agglomerative (hierarchical) settings: src/clustering/agglomerative.py (baseline) and
+    # src/tuning/agglomerative_tuning.py (the grid). Only rows before the locked test period are used
+    # (data_scope), for the preprocessing, the samples, the scores and the profiles.
+    agglomerative:
+      selection_sample: 6000
+      evaluation_sample: 8000
+      dendrogram_sample: 1500
+      min_cluster_share: 0.01          # a candidate with a cluster smaller than 1% of the sample ranks last
+      bootstrap_resamples: 300
+      bootstrap_sample: 2000
+      linkage_metric_screen:            # the grid: every pair is cut at every k in tasks.clustering.k_sweep
+        - [ward, euclidean]
+        - [complete, euclidean]
+        - [average, euclidean]
+        - [complete, cosine]
+        - [average, cosine]
+        - [complete, manhattan]
+        - [average, manhattan]
+
+derived_features:                   # reproducible, row-wise; includes diagnostic-only lineage
+  ArrivalDate: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  BookingDate: [ArrivalDate, LeadTime]
+  StatusDate: [ReservationStatusDate]
+  RoomMismatch: [ReservedRoomType, AssignedRoomType]
+  StatusDaysFromArrival: [StatusDate, ArrivalDate]
+  LifeDays: [IsCanceled, StatusDate, BookingDate, ArrivalDate]
+  TotalNights: [StaysInWeekendNights, StaysInWeekNights]
+  TotalGuests: [Adults, Children, Babies]
+  HasKids: [Children, Babies]
+  PreviousCancellationsAdj: [PreviousCancellations, IsRepeatedGuest]   # EDA / audit only, never a model feature
+  HasCompany: [Company]
+  ArrivalMonth: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  ArrivalDOW: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  ArrivalWeekOfYear: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  HasAgent: [Agent]
+  WeekendNightRatio: [StaysInWeekendNights, StaysInWeekNights]
+  MonthSin: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  MonthCos: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  WeekSin: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+  WeekCos: [ArrivalDateYear, ArrivalDateMonth, ArrivalDateDayOfMonth]
+
+# Sensitivity variants only. `strict` keeps customer-supplied booking fields; `unverified` adds back the columns the
+# register excludes for unverified timing, so you can show what they are worth (`python main.py audit` reports it).
+# Proven leaks and labels can never enter any variant - the guard refuses them.
+feature_variants:
+  classification:
+    strict: {drop: [HasAgent, WeekendNightRatio]}   # raw booking fields only, no derived flags
+    unverified: {add_numeric: [ADR, DaysInWaitingList], add_categorical: [DepositType]}
+    extended: {drop: [ArrivalMonth], add_numeric: [MonthSin, MonthCos, WeekSin, WeekCos]}
+  regression:
+    strict: {drop: [HasCompany]}             # only the booking fields the guest themselves supplied
+    unverified: {add_numeric: [DaysInWaitingList, IsRepeatedGuest, PreviousBookingsNotCanceled],
+                 add_categorical: [DepositType]}
+    extended: {drop: [ArrivalMonth], add_numeric: [HasAgent, WeekendNightRatio, MonthSin, MonthCos, WeekSin, WeekCos]}
+
+# One decision per source column, per task. `evidence` is the strength of the proof behind the decision:
+#   label | proven | unverified | legitimate | quality      `test` names the check that produced it.
+# Decision vocabulary: `use` = in that task's feature list (for a model-scoped addition, in that model's list only);
+#   `basis` = not a raw input, but the source of a derived feature that is in the list; `target` = the task's label;
+#   `replaced` = a documented replacement is used instead; `exclude` = refused by the build-time guard.
+# `python main.py evidence` re-runs every check and prints any place where this table and the data disagree.
+leakage_register:
+  - {column: IsCanceled, lifecycle: outcome, evidence: label, classification: target, regression: exclude, clustering: exclude,
+     test: "the classification target", reason: "An eventual outcome, unknown at booking: it cannot predict ADR and cannot define booking-time segments."}
+  - {column: ReservationStatus, lifecycle: outcome, evidence: proven, classification: exclude, regression: exclude, clustering: exclude,
+     test: "crosstab with IsCanceled is exactly 1:1", reason: "Canceled/No-Show occur only when IsCanceled=1, Check-Out only when 0: it is the label written out in words."}
+  - {column: ReservationStatusDate, lifecycle: outcome, evidence: proven, classification: exclude, regression: exclude, clustering: exclude,
+     test: "sign of (status date - arrival date) separates the classes", reason: "The last status change: the cancellation date for canceled bookings, the departure date otherwise. It is created after the outcome."}
+  - {column: AssignedRoomType, lifecycle: outcome, evidence: proven, classification: exclude, regression: exclude, clustering: exclude,
+     test: "differs from the reserved room for 14.7% of stays vs 1.3% of cancellations", reason: "The room is assigned at check-in, so the value exists only for guests who arrive; it also reflects upgrades decided after the price."}
+  - {column: RequiredCarParkingSpaces, lifecycle: lifetime, evidence: proven, classification: exclude, regression: exclude, clustering: exclude,
+     test: "1,926 positive rows, none of them canceled; max value among all canceled rows is 0", reason: "The value is only filled for guests who arrive, so it cannot exist when the booking is created or quoted."}
+  - {column: PreviousCancellations, lifecycle: creation, evidence: proven, classification: exclude, regression: exclude, clustering: exclude,
+     test: "a positive count on 686 unique bookings flagged as not repeated (4,647 rows before de-duplication), 99.9% of them canceled", reason: "The counter is not a point-in-time history: it includes the current booking's outcome, so it leaks the label."}
+  - {column: BookingChanges, lifecycle: lifetime, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "single-column AUC and gain when added (evidence table)", reason: "Amendments accumulate between booking and check-in, so the stored count is not known at creation; amendments also move the final price."}
+  - {column: TotalOfSpecialRequests, lifecycle: lifetime, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "largest single-column gain of any suspect (evidence table)", reason: "Requests accumulate after booking and are far rarer for canceled bookings; nothing in the file proves the stored count existed at creation."}
+  - {column: ADR, lifecycle: lifetime, evidence: unverified, classification: exclude, regression: target, clustering: exclude,
+     test: "single-column AUC in classification (evidence table)", reason: "Revenue per night is derived from the final folio, so it can include later amendments. Target for regression, excluded from cancellation, and excluded from booking-time segments: a price tier can be reported afterwards as a separate analysis, not as an input."}
+  - {column: DaysInWaitingList, lifecycle: lifetime, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "gain when added to the reference set (evidence table)", reason: "The wait is known when the booking is confirmed, not when it is created or priced. The audit measures what it was worth."}
+  - {column: IsRepeatedGuest, lifecycle: creation, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "shares the history snapshot that the contaminated counter belongs to", reason: "Plausibly booking-time, but the same snapshot mixes the current outcome (see PreviousCancellations), so the value cannot be trusted as a snapshot of earlier stays."}
+  - {column: PreviousBookingsNotCanceled, lifecycle: creation, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "same history snapshot as PreviousCancellations", reason: "A history aggregate from the same contaminated snapshot; no version history in the file proves it is point-in-time."}
+  - {column: DepositType, lifecycle: creation, evidence: unverified, classification: exclude, regression: exclude, clustering: exclude,
+     test: "no version history in H2; the stored code cannot be shown to be the original term", reason: "A deposit term is set at booking, but the file stores only one value per booking, so the original policy cannot be told apart from a later forfeiture or change. Kept out of every task until a booking-time snapshot is verified; the audit reports what it was worth."}
+  - {column: LeadTime, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "Days between creation and arrival: known at creation."}
+  - {column: StaysInWeekendNights, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "recorded for canceled bookings too (nights are not a proxy)", reason: "The planned stay is known at booking; the stored value can reflect a later amendment, so the audit reports a sensitivity run without it."}
+  - {column: StaysInWeekNights, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "recorded for canceled bookings too (nights are not a proxy)", reason: "Same as StaysInWeekendNights: planned at booking, stored value may follow amendments."}
+  - {column: Adults, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "Part of the booking request; also feeds TotalGuests."}
+  - {column: Children, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "Part of the booking request; 4 missing values filled with 0."}
+  - {column: Babies, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "Part of the booking request."}
+  - {column: Meal, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "Meal plan chosen with the booking."}
+  - {column: Country, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "Guest country, 166 levels. Excluded from clustering because it would dominate a distance metric, not for leakage."}
+  - {column: MarketSegment, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "The market segment the booking belongs to, set at creation."}
+  - {column: DistributionChannel, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "The channel that made the booking, set at creation."}
+  - {column: ReservedRoomType, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "The room type the guest reserved, known when the price is quoted. This is the legitimate counterpart of AssignedRoomType."}
+  - {column: CustomerType, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: use,
+     test: "no structural flag", reason: "Transient / contract / group, set at creation."}
+  - {column: Agent, lifecycle: creation, evidence: legitimate, classification: use, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "Travel agent identifier (224 levels, NULL = direct booking, kept as HasAgent). Excluded from clustering for cardinality, not leakage."}
+  - {column: Company, lifecycle: creation, evidence: quality, classification: replaced, regression: replaced, clustering: exclude,
+     test: "missing for 95% of rows", reason: "The identifier is too sparse to use; only the has-company flag (HasCompany) is used."}
+  - {column: ArrivalDateWeekNumber, lifecycle: creation, evidence: quality, classification: replaced, regression: replaced, clustering: exclude,
+     test: "disagrees with the ISO week of the arrival date on 42,689 of 79,330 rows (53.8%); every arrival date carries exactly one stored value", reason: "A Sunday-start week counter, not the ISO week, so it disagrees with the ISO week on about half of the rows. It is redundant with the arrival date rather than wrong: it adds nothing the date does not already carry, so the derived month, weekday and ISO week are used instead."}
+  - {column: ArrivalDateYear, lifecycle: creation, evidence: legitimate, classification: basis, regression: use, clustering: exclude,
+     test: "no structural flag", reason: "Calendar basis of ArrivalMonth / ArrivalDOW / cyclical terms, and a raw input of the linear regression model only (tasks.regression.model_additions). Kept out of classification and clustering: the year trend is not portable to a future year and adds nothing to cancellation."}
+  - {column: ArrivalDateMonth, lifecycle: creation, evidence: legitimate, classification: basis, regression: basis, clustering: exclude,
+     test: "no structural flag", reason: "Calendar basis of the derived month name (ArrivalMonth); not a raw input."}
+  - {column: ArrivalDateDayOfMonth, lifecycle: creation, evidence: legitimate, classification: basis, regression: basis, clustering: exclude,
+     test: "no structural flag", reason: "Calendar basis of the derived weekday (ArrivalDOW); not a raw input."}
+tuning:
+  svm:
+    subsample: 10000
+    n_iter: 16
+    classification:
+      scoring: roc_auc
+      space:
+        C: [0.1, 0.3, 1, 3, 10, 30]
+        gamma: [0.001, 0.003, 0.01, 0.03, 0.1, scale]
+
+    regression:
+      scoring: neg_mean_absolute_error
+      space:
+        C: [ 1, 3, 10, 30, 100, 300, 1000 ]
+        gamma: [ 0.0003, 0.001, 0.003, 0.01, 0.03, scale ]
+        epsilon: [ 0.01, 0.05, 0.1, 0.2 ]
+
+    comparison:
+      ranges:
+        classification:
+          C: [ 0.1, 100 ]
+          gamma: [ 0.0003, 0.3 ]
+        regression:
+          C: [ 1, 1000 ]
+          gamma: [ 0.0001, 0.1 ]
+          epsilon: [ 0.01, 0.3 ]
+      grid:
+        classification:
+          C: [ 0.3, 3, 30 ]
+          gamma: [ 0.003, 0.01, 0.03, 0.1 ]
+        regression:
+          C: [ 10, 100, 1000 ]
+          gamma: [ 0.0003, 0.001, 0.003 ]
+          epsilon: [ 0.05, 0.2 ]
+
+dimred:
+      k_grid: [5, 10, 15, 20, 26, 35, 50, 75, 100]
+      variance_levels: [0.80, 0.90, 0.95, 0.99]
+      k_scoring:
+        classification: {model: logistic_regression, scoring: roc_auc}
+        regression: {model: linear_regression, scoring: neg_mean_absolute_error}
+      k_rule: variance                 # variance | one_sd | best
+      k_variance_level: 0.95
+      n_components:
+        classification: null
+        regression: null
+      models:
+        classification: [logistic_regression, hist_gradient_boosting]
+        regression: [linear_regression, hist_gradient_boosting]
+      models_extra:                    # added by --include-svm (slow)
+        classification: [svm_rbf]
+        regression: [svr_rbf]

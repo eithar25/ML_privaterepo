@@ -1,0 +1,120 @@
+{
+  "metric": "mae",
+  "selection_criterion": "lowest mean CV MAE of the 4-fold chronological CV inside the training period",
+  "chosen_model": "random_forest",
+  "chosen_row": "tuned",
+  "chosen_params": {
+    "max_depth": 30,
+    "max_features": 0.3,
+    "max_samples": null,
+    "min_samples_leaf": 1,
+    "min_samples_split": 5
+  },
+  "training_folds": {
+    "MAE": 18.7353,
+    "MAE_std": 3.9456,
+    "RMSE": 25.2244,
+    "R2": 0.4783
+  },
+  "validation": {
+    "MAE": 14.7698,
+    "RMSE": 20.9129,
+    "R2": 0.6872
+  },
+  "ols_benchmark": {
+    "training_folds_MAE": 20.5782,
+    "training_folds_R2": 0.3986,
+    "validation_MAE": 14.0221,
+    "validation_R2": 0.7266
+  },
+  "beats_ols_on_training_folds": true,
+  "beats_ols_on_validation": false,
+  "strongest_row_in_table": {
+    "model": "random_forest",
+    "row": "tuned",
+    "score": 18.7353
+  },
+  "tuned_vs_untuned": {
+    "random_forest": {
+      "untuned": 20.348,
+      "tuned": 18.7353,
+      "winner": "tuned"
+    },
+    "ridge": {
+      "untuned": 20.5477,
+      "tuned": 20.3442,
+      "winner": "tuned"
+    },
+    "elastic_net": {
+      "untuned": 24.4112,
+      "tuned": 20.0433,
+      "winner": "tuned"
+    },
+    "huber": {
+      "untuned": 20.9207,
+      "tuned": 19.8643,
+      "winner": "tuned"
+    },
+    "knn": {
+      "untuned": 21.7124,
+      "tuned": 20.7843,
+      "winner": "tuned"
+    },
+    "mlp": {
+      "untuned": 21.0085,
+      "tuned": 20.1804,
+      "winner": "tuned"
+    }
+  },
+  "random_forest_her_model": {
+    "untuned": {
+      "params": {
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_samples": null,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2
+      },
+      "cv_MAE": 20.348,
+      "cv_R2": 0.3979,
+      "val_MAE": 16.0417
+    },
+    "tuned": {
+      "params": {
+        "max_depth": 30,
+        "max_features": 0.3,
+        "max_samples": null,
+        "min_samples_leaf": 1,
+        "min_samples_split": 5
+      },
+      "cv_MAE": 18.7353,
+      "cv_R2": 0.4783,
+      "val_MAE": 14.7698
+    },
+    "her_result_row": "tuned",
+    "beats_ols_on_training_folds": true
+  },
+  "not_eligible": {
+    "catboost": "Gannah's model - never run here"
+  },
+  "models_run": [
+    "random_forest",
+    "ridge",
+    "elastic_net",
+    "huber",
+    "knn",
+    "mlp"
+  ],
+  "trial_budget": {
+    "random_forest": 10,
+    "ridge": 15,
+    "elastic_net": 15,
+    "huber": 12,
+    "knn": 10,
+    "mlp": 8
+  },
+  "inputs_n": 19,
+  "arrival_year_included": true,
+  "seed": 42,
+  "test_set": "locked, not evaluated"
+}

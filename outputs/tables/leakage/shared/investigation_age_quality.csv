@@ -1,0 +1,3 @@
+split,rows,min_days,negative_days
+Train,33028,0,0
+Validation,8726,0,0

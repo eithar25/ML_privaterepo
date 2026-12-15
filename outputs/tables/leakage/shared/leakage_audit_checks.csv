@@ -1,0 +1,37 @@
+task,check,result,detail
+all,Every one of the 31 source columns has an explicit decision,PASS,missing: none
+all,Every decision carries its evidence and a reason,PASS,"evidence values used: label, legitimate, proven, quality, unverified"
+all,Every source column is used or explicitly excluded,PASS,unaccounted: none
+classification,No excluded / replaced / label column is a feature,PASS,20 features; 15 columns are not admissible
+classification,Target is never an input feature,PASS,target = IsCanceled
+classification,Guard refuses an inadmissible column,PASS,ValueError raised as expected
+regression,No excluded / replaced / label column is a feature,PASS,18 features; 15 columns are not admissible
+regression,Target is never an input feature,PASS,target = ADR
+regression,Guard refuses an inadmissible column,PASS,ValueError raised as expected
+clustering,No excluded / replaced / label column is a feature,PASS,6 features; 23 columns are not admissible
+clustering,Target is never an input feature,PASS,target = None
+clustering,Guard refuses an inadmissible column,PASS,ValueError raised as expected
+classification,Config uses nothing the evidence condemns,PASS,condemned but used: none
+classification,Every unverified column in use is declared in the register,PASS,"in use with unverified timing: none (an assumption the report must state, not a failure)"
+regression,Config uses nothing the evidence condemns,PASS,condemned but used: none
+regression,Every unverified column in use is declared in the register,PASS,"in use with unverified timing: none (an assumption the report must state, not a failure)"
+clustering,Config uses nothing the evidence condemns,PASS,condemned but used: none
+clustering,Every unverified column in use is declared in the register,PASS,"in use with unverified timing: none (an assumption the report must state, not a failure)"
+classification,train < validation < test chronologically,PASS,"2016-12-31 < 2017-01-01, 2017-04-30 < 2017-05-01"
+classification,No row shared between train / validation / test,PASS,index sets disjoint
+classification,No exact duplicate record anywhere,PASS,checked on the 31 source columns
+classification,Final test set is locked in Milestone 1,PASS,accessing .test raises PermissionError
+regression,train < validation < test chronologically,PASS,"2016-12-31 < 2017-01-01, 2017-04-30 < 2017-05-01"
+regression,No row shared between train / validation / test,PASS,index sets disjoint
+regression,No exact duplicate record anywhere,PASS,checked on the 31 source columns
+regression,Final test set is locked in Milestone 1,PASS,accessing .test raises PermissionError
+classification,Winsorising limits equal TRAIN-only quantiles,PASS,fitted inside the pipeline
+classification,Scaler mean equals the TRAIN mean (Adults),PASS,"scaler 1.8554, train 1.8554"
+classification,Category levels are those seen in TRAIN (rare ones pooled),PASS,"Agent: 184 levels from train, 136 pooled as 'infrequent'"
+classification,Target-encoder statistics come from TRAIN only,PASS,"encoder mean 0.2783, train 0.2783"
+classification,Unseen Country / Agent level falls back to the training mean,PASS,ok
+clustering,Clustering pipeline never contains a supervised (target) encoder,PASS,te_cols are ignored for task='clustering'
+classification,Shuffled-label test: validation AUC about 0.5,PASS,AUC = 0.514
+regression,Shuffled-label test: validation R2 about 0 or below,PASS,R2 = -0.012
+classification,Strict variant is within 0.01 of the default,PASS,"default 0.8200, strict 0.8201 (cost of dropping the columns whose timing is unverified)"
+regression,Strict variant is within 0.01 of the default,PASS,"default 0.6926, strict 0.6891 (cost of dropping the columns whose timing is unverified)"
