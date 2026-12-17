@@ -16,8 +16,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
-from sklearn.metrics import (adjusted_rand_score, calinski_harabasz_score,
-                             davies_bouldin_score, silhouette_score)
+from sklearn.metrics import (adjusted_rand_score, davies_bouldin_score, silhouette_score)
 
 from src.common import artifacts_dir, save_fig, save_table
 from src.features.builders import feature_lists
@@ -25,18 +24,17 @@ from src.preprocessing.pipelines import make_preprocessor
 
 PARAM_KEYS = ("n_clusters", "init", "n_init", "algorithm", "max_iter", "tol")
 
-# used when config.yaml has no tasks.clustering.tuning block
+
 DEFAULT_TUNING = {
-    "method": "optuna",
-    "n_trials": 40,
-    "min_k": 3,
+    "method": "grid",
+    "n_trials": 40,  # only used by optuna
+    "min_k": 3,      # set to 2 if you also want to try k=2
     "min_cluster_share": 0.02,
     "split_big_cluster": 0.5,
     "stability_runs": 5,
     "fixed_params": {"init": "k-means++", "n_init": 20, "max_iter": 300},
-    "grid": {"init": ["k-means++", "random"], "n_init": [10, 20], "algorithm": ["lloyd", "elkan"]},
+    "grid": {"init": ["k-means++"], "n_init": [20]},
 }
-
 
 def _evaluate(X, labels, sil_idx):
     """Silhouette on the fixed sample; Davies-Bouldin and Calinski-Harabasz on all rows."""
@@ -44,8 +42,7 @@ def _evaluate(X, labels, sil_idx):
     if len(np.unique(ls)) < 2:
         return {"silhouette": np.nan, "davies_bouldin": np.nan, "calinski_harabasz": np.nan}
     return {"silhouette": silhouette_score(Xs, ls),
-            "davies_bouldin": davies_bouldin_score(X, labels),
-            "calinski_harabasz": calinski_harabasz_score(X, labels)}
+            "davies_bouldin": davies_bouldin_score(X, labels)}
 
 
 def _fit_eval(X, sil_idx, params, seed):
