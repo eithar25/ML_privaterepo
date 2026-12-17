@@ -35,16 +35,25 @@ from src.features.builders import feature_lists, source_lineage
 TASKS = ("classification", "regression", "clustering")
 # Verdicts that make a column unusable as an input. "unverified" is a separate, documented assumption.
 CONDEMNED = ("target", "outcome_derived", "post_booking_suspected", "quality")
+#target: the task's own label.
+#outcome_derived: structurally proven to carry the outcome.
+#post_booking_suspected: asymmetric between classes, but the recording time is not proven.
+#quality: a data defect.
+#unverified: the timing can't be settled from this file.
+#legitimate: booking-time column with no flag.
 LABELS = {"classification": "IsCanceled", "regression": "ADR", "clustering": None}
 
-# Documented booking lifetime of each source column (domain reasoning about the PMS, not a statistical claim).
+#known when the booking is made
+#Any column not in creation is automatically at best unverified
 CREATION = {
     "LeadTime", "ArrivalDateYear", "ArrivalDateMonth", "ArrivalDateWeekNumber", "ArrivalDateDayOfMonth",
     "StaysInWeekendNights", "StaysInWeekNights", "Adults", "Children", "Babies", "Meal", "Country",
     "MarketSegment", "DistributionChannel", "IsRepeatedGuest", "PreviousCancellations",
     "PreviousBookingsNotCanceled", "ReservedRoomType", "DepositType", "Agent", "Company", "CustomerType",
 }
+#filled in or changed after creation
 LIFETIME = {"BookingChanges", "DaysInWaitingList", "TotalOfSpecialRequests", "ADR", "RequiredCarParkingSpaces"}
+#exists only because the outcome happened
 OUTCOME = {"IsCanceled", "AssignedRoomType", "ReservationStatus", "ReservationStatusDate"}
 
 # Diagnostics built for the audit only; they never enter feature construction.
@@ -66,7 +75,7 @@ def add_diagnostics(frame):
     out["LifeDays"] = np.where(out.IsCanceled.eq(1), out.LeadTime + out.StatusDaysFromArrival, out.LeadTime)
     return out
 
-
+#it returns the stage of the booking lifecycle at which that column's value becomes known.
 def lifecycle_of(column):
     for stage, cols in (("creation", CREATION), ("lifetime", LIFETIME), ("outcome", OUTCOME)):
         if column in cols:

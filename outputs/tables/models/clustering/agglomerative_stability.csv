@@ -2,7 +2,7 @@ check,value,rows,note,measured_on
 sweep_vs_sklearn_ari,1.0,8000,"scipy ward/euclidean cut at k vs scikit-learn AgglomerativeClustering, same rows",allowed rows only (before the locked test period)
 baseline_vs_tuned_ari,0.0679,8000,how differently the two reported partitions split the same rows,allowed rows only (before the locked test period)
 selection_repeat_matches,1.0,6000,"second selection sample chose ward/euclidean, k=2",allowed rows only (before the locked test period)
-linkage_agreement_at_tuned_k_ari,0.9983,8000,"smallest pairwise ARI between average, complete, ward (euclidean) at k=2",allowed rows only (before the locked test period)
+linkage_agreement_at_tuned_k_ari,1.0,8000,"smallest pairwise ARI between average, complete, ward (euclidean) at k=2",allowed rows only (before the locked test period)
 train_only_vs_train_plus_val_ari,1.0,8000,tuned config; preprocessing and fit on training months only vs training + validation months,allowed rows only (before the locked test period)
 train_only_silhouette,0.4493,8000,tuned config refitted with training-months preprocessing,allowed rows only (before the locked test period)
 train_plus_val_silhouette_same_rows,0.4514,8000,the same rows under the primary (training + validation) preprocessing,allowed rows only (before the locked test period)

@@ -1,0 +1,2 @@
+algorithm,config,n_clusters,init,n_init,max_iter,silhouette,davies_bouldin,calinski_harabasz,inertia,min_cluster_share,fit_time_s,stability_ari_mean,stability_ari_min,n_rows,n_matrix_columns
+lloyd,tuned (optuna),3,k-means++,5,300,0.32528608045117924,1.2213007872384807,22492.18494468979,138311.76379757468,0.09841257871120998,2.002836699999534,0.9957026944679299,0.9854660456252919,53042,16

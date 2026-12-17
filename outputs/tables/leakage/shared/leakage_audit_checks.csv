@@ -33,5 +33,5 @@ classification,Unseen Country / Agent level falls back to the training mean,PASS
 clustering,Clustering pipeline never contains a supervised (target) encoder,PASS,te_cols are ignored for task='clustering'
 classification,Shuffled-label test: validation AUC about 0.5,PASS,AUC = 0.514
 regression,Shuffled-label test: validation R2 about 0 or below,PASS,R2 = -0.012
-classification,Strict variant is within 0.01 of the default,PASS,"default 0.8200, strict 0.8201 (cost of dropping the columns whose timing is unverified)"
-regression,Strict variant is within 0.01 of the default,PASS,"default 0.6926, strict 0.6891 (cost of dropping the columns whose timing is unverified)"
+classification,Strict variant is within 0.01 of the default,PASS,"default 0.8125, strict 0.8121 (cost of dropping the columns whose timing is unverified)"
+regression,Strict variant is within 0.01 of the default,PASS,"default 0.6842, strict 0.6794 (cost of dropping the columns whose timing is unverified)"

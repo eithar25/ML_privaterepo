@@ -94,5 +94,6 @@ def apply_row_rules(full, cfg):
     log.append((f"drop ADR > {cfg['data']['max_adr']} (entry error)", len(d)))
 
     d = d.sort_values("ArrivalDate", kind="stable").reset_index(drop=True)
+    #A stable sort keeps rows that share the same date in their original order between the runs so no order changes from a run to another
     #puts the rows in date order. The temporal split and the time-based cross-validation both assume that the rows are in time order.
     return d, pd.DataFrame(log, columns=["step", "rows_remaining"])

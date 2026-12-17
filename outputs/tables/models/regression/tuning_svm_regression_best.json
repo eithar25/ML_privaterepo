@@ -1,0 +1,39 @@
+{
+  "model": "svr_rbf",
+  "optimisation_metric": "neg_mean_absolute_error",
+  "optimiser": "RandomizedSearchCV",
+  "cv": "expanding window, 4 folds",
+  "search_rows": 10000,
+  "n_iter": 16,
+  "search_space": {
+    "C": [
+      1,
+      3,
+      10,
+      30,
+      100,
+      300,
+      1000
+    ],
+    "gamma": [
+      0.0003,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      "scale"
+    ],
+    "epsilon": [
+      0.01,
+      0.05,
+      0.1,
+      0.2
+    ]
+  },
+  "best_params": {
+    "gamma": 0.003,
+    "epsilon": 0.2,
+    "C": 10
+  },
+  "best_cv_score_on_search_rows": -20.628014866452354
+}

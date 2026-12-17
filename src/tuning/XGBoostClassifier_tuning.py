@@ -15,7 +15,7 @@ def tune_xgboost(pipeline,X_train,y_train,cv,seed=42,quick=False):
         "model__min_child_weight": [1, 3, 5, 7]
     }
 
-    search=RandomizedSearchCV(estimator=pipeline,param_distributions=param_distribution,n_iter=3 if quick else 20,scoring="f1",cv=cv,random_state=seed,n_jobs=1,verbose=1,refit=True)
+    search=RandomizedSearchCV(estimator=pipeline,param_distributions=param_distribution,n_iter=3 if quick else 20,scoring="roc_auc",cv=cv,random_state=seed,n_jobs=1,verbose=1,refit=True)
     search.fit(X_train, y_train)
 
     mode = "quick" if quick else "full"
@@ -28,8 +28,9 @@ def tune_xgboost(pipeline,X_train,y_train,cv,seed=42,quick=False):
         "mode": mode,
         "training_rows": len(X_train),
         "best_params": search.best_params_,
-        "best_cv_f1": float(search.best_score_)
-    }
+        "best_cv_roc_auc": float(search.best_score_)
+
+}
 
     with open(output_dir / f"xgboost_classification_best_{mode}.json", "w") as file:
         json.dump(best_results, file, indent=4)
@@ -47,6 +48,6 @@ def tune_xgboost(pipeline,X_train,y_train,cv,seed=42,quick=False):
     print("\nBest Parameters:")
     print(search.best_params_)
 
-    print("\nBest CV F1:")
+    print("\nBest CV ROC-AUC:")
     print(search.best_score_)
     return search

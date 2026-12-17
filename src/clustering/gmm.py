@@ -45,7 +45,9 @@ def run_gmm_baseline(ctx, cfg):
 
     print(f"Silhouette score: {silhouette:.3f}")
     print(f"Davies-Bouldin score: {db_score:.3f}")
-
+    describe_gmm(ctx, cfg, X, labels, model)
+    
+def describe_gmm(ctx, cfg, X, labels, model, prefix="gmm"):
         # Fit PCA on all prepared bookings, then plot a sample for readability.
     pca = PCA(n_components=2, random_state=cfg["project"]["seed"])
     pca.fit(X)
@@ -67,19 +69,22 @@ def run_gmm_baseline(ctx, cfg):
 
     ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%} variance)")
     ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%} variance)")
-    ax.set_title("City Hotel bookings grouped by GMM")
+    ax.set_title(
+    f"GMM Clustering (k={model.n_components}, "
+    f"covariance={model.covariance_type})"
+    )
     ax.legend()
-    save_fig(fig, cfg, "gmm_clusters_pca")
-
+    save_fig(fig, cfg, f"{prefix}_clusters_pca")
     profile = ctx.d.assign(cluster=labels).groupby("cluster").agg(
         bookings=("LeadTime", "size"),
         mean_lead_time_days=("LeadTime", "mean"),
         mean_stay_nights=("TotalNights", "mean"),
+        kids_share=("HasKids", "mean"),
         mean_ADR=("ADR", "mean"),
         most_common_segment=("MarketSegment", lambda values: values.mode().iloc[0]),
     )
 
     profile = profile.round(2)
     print(profile.to_string())
-    save_table(profile, cfg, "gmm_cluster_profiles")
+    save_table(profile, cfg, f"{prefix}_cluster_profiles")
     

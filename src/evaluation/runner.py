@@ -43,31 +43,35 @@ def _preprocessing_label(cfg, task, scaled):
 
 def run_supervised(task, names, ctx, cfg, save_artifacts=True):
     """Fit each baseline on TRAIN, cross-validate inside train, evaluate on VALIDATION. Never touches test."""
-    sp = ctx.splits[task]
+    sp = ctx.splits[task] #task's train/validation/test split.
     target = cfg["tasks"][task]["target"]
-    yva = sp.val[target]
+    yva = sp.val[target] #the true validation answers.
     cv = cv_splitter(cfg)
     names = list(CATALOGS[task]) if names == ["all"] else names
+    #If you asked for all, the model names come from the catalog (the list of baseline models for the task).
     rows, preds = [], {}
     for name in names:
         num, cat = model_feature_lists(cfg, task, name)      # a model-scoped addition changes only that model's inputs
         Xtr, ytr = sp.train[num + cat], sp.train[target]
         Xva = sp.val[num + cat]
         pipe = build_pipeline(task, name, cfg)
+        #cross validation folds
         t0 = time.perf_counter()
         res = cross_validate(pipe, Xtr, ytr, cv=cv, scoring=CV_SCORING[task], n_jobs=1)
         cv_time = time.perf_counter() - t0
+        #a run on the full training set
         t0 = time.perf_counter()
         pipe.fit(Xtr, ytr)
         fit_time = time.perf_counter() - t0
+
         if task == "regression":
             p = pipe.predict(Xva)
             m = regression_metrics(yva, p)
             cvm = {k: (-res[f"test_{k}"] if k in ("MAE", "RMSE") else res[f"test_{k}"]) for k in CV_SCORING[task]}
         else:
-            p = pipe.predict_proba(Xva)[:, 1]
-            m = classification_metrics(yva, p)
-            cvm = {k: res[f"test_{k}"] for k in CV_SCORING[task]}
+            p = pipe.predict_proba(Xva)[:, 1] #gives the predicted probability of cancellation.
+            m = classification_metrics(yva, p) #uses a 0.5 threshold for accuracy, precision, recall and F1, and the raw probabilities for ROC-AUC and PR-AUC.
+            cvm = {k: res[f"test_{k}"] for k in CV_SCORING[task]} #collects the per-fold CV scores
         row = {"task": task, "model": name, "config": "baseline (untuned)",
                "preprocessing": _preprocessing_label(cfg, task, CATALOGS[task][name][1]),
                "n_features_in": len(num + cat)}
@@ -84,6 +88,7 @@ def run_supervised(task, names, ctx, cfg, save_artifacts=True):
         if save_artifacts:
             joblib.dump(pipe, artifacts_dir(cfg) / f"{task}_{name}_baseline.joblib")
         print(f"  [{task}] {name}: cv_time={cv_time:.0f}s fit={fit_time:.1f}s", flush=True)
+    #After the loop: merging into the results table
     results = pd.DataFrame(rows)
     # a single-model run must UPDATE its row of the comparison table, never replace the whole table
     path = table_path(f"baseline_{task}_results", cfg)        # flat folder first, then the task folder

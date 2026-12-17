@@ -56,8 +56,8 @@
       "winner": "tuned"
     },
     "knn": {
-      "untuned": 21.7124,
-      "tuned": 20.7843,
+      "untuned": 21.7151,
+      "tuned": 20.7854,
       "winner": "tuned"
     },
     "mlp": {
@@ -66,7 +66,7 @@
       "winner": "tuned"
     }
   },
-  "random_forest_her_model": {
+  "random_forest_assigned_model": {
     "untuned": {
       "params": {
         "max_depth": null,
@@ -91,7 +91,7 @@
       "cv_R2": 0.4783,
       "val_MAE": 14.7698
     },
-    "her_result_row": "tuned",
+    "result_row": "tuned",
     "beats_ols_on_training_folds": true
   },
   "not_eligible": {

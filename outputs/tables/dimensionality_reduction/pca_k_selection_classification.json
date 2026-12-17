@@ -4,8 +4,8 @@
   "scoring": "roc_auc",
   "folds": 4,
   "rule": "variance",
-  "best_cv_k": 100,
-  "max_k_allowed_by_narrowest_fold": 101,
+  "best_cv_k": 75,
+  "max_k_allowed_by_narrowest_fold": 93,
   "variance_level": 0.95,
   "candidates": [
     5,
@@ -15,16 +15,15 @@
     26,
     35,
     50,
-    75,
-    100
+    75
   ],
-  "rule_choice": 39,
+  "rule_choice": 38,
   "config_override": null,
-  "final_k": 39,
-  "variance_explained_at_final_k": 0.9519417723152539,
+  "final_k": 38,
+  "variance_explained_at_final_k": 0.9511247207993545,
   "reference_no_reduction": {
-    "cv_score": 0.72843,
-    "cv_std": 0.04923,
-    "val_score": 0.79758
+    "cv_score": 0.72306,
+    "cv_std": 0.05397,
+    "val_score": 0.79356
   }
 }

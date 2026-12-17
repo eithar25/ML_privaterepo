@@ -1,7 +1,8 @@
 import pandas as pd
 from sklearn.model_selection import GridSearchCV
 
-from src.common import save_table
+import joblib
+from src.common import artifacts_dir, save_table
 from src.data.splitting import cv_splitter
 from src.evaluation.metrics import regression_metrics
 from src.evaluation.runner import build_pipeline
@@ -32,6 +33,10 @@ def tune_xgboost(ctx, cfg):
         error_score="raise",
     )
     search.fit(split.train[features], split.train[target])
+    joblib.dump(
+        search.best_estimator_,
+        artifacts_dir(cfg) / "regression_xgboost_regressor_tuned.joblib"
+    )
 
     # 3. Compare training and chronological CV errors for all four trials.
     results = search.cv_results_

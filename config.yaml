@@ -27,7 +27,8 @@ split:
   test_start: "2017-05-01"         # val: [val_start, test_start); test: >= test_start
   cv_folds: 4                      # expanding-window TimeSeriesSplit inside the training set
   test_locked: true                # the final test set stays untouched in Milestone 1
-
+#these dates are used to provide enough data for the train which cover all the seasons(about 18 months) in the training and the rest is divided between val and test
+#why this number of folds: the folds run on the 18 months train data so there must be enough data for each fold so if the number of folds increased the data in each fold will not be enough and if fewer folds it will not go through the enough training as in each fold it validates on a part of the train data that is outside the current fold
 preprocessing:
   min_category_frequency: 30       # rarer levels are pooled into one "infrequent" column
   winsor_upper: 0.999              # clip limit learned on training rows only (scaled models)
@@ -51,9 +52,21 @@ evidence:
     classification: 0.003          # AUC
     regression: 0.002              # R2
   quick_rows: 12000                # training rows used by `python main.py evidence --quick`
+#this is used as a warning if you try to drop a feature:
+#The column is not used in the config.
+#Its verdict is legitimate, meaning no leakage or timing problem was found.
+#Its gain is at or above the threshold (or it is strong on its own).
+
+#look at outputs/tables/leakage/classification/evidence_features_classification.csv
+#reference metric: is the accuracy of the model based on the reference columns only
+#delta_AUC_when_added: is the AUC you get after adding that one column
+#delta is empty (<null>) for reference rows
+#reference row are defined in independent.py in a list called creation by logical intuation and then in the same file there is the function _reference_columns that takes that list and removes any column that failed a data test in function called structural() in src/leakage/independent.py
+
 
 # Feature lists: only columns whose value exists when the booking is created (or when the price is quoted).
 # Everything removed here is listed in `leakage_register` with the evidence that removed it.
+#the sequence of choosing the features is that the 31 features enter evidence which makes the decisions and generate the evidence table which we have build the leakage register decision on and then the features that are allowed and the derived features are added in the lists for each task
 tasks:
   classification:
     target: IsCanceled
@@ -158,11 +171,18 @@ derived_features:                   # reproducible, row-wise; includes diagnosti
 # Proven leaks and labels can never enter any variant - the guard refuses them.
 feature_variants:
   classification:
-    strict: {drop: [HasAgent, WeekendNightRatio]}   # raw booking fields only, no derived flags
+    strict: {drop: [HasAgent, WeekendNightRatio]}
+    #strict removes the derived columns, to see whether they are carrying the results.
+    #The question is how much performance depends on engineered flags rather than raw booking fields.
     unverified: {add_numeric: [ADR, DaysInWaitingList], add_categorical: [DepositType]}
+    #unverified adds back columns that were excluded only because their timing couldn't be verified.
+    #The question is: what did excluding them cost us? If it costs a lot, the exclusion deserves a stronger justification. If it costs nothing, the exclusion is easy to defend.
     extended: {drop: [ArrivalMonth], add_numeric: [MonthSin, MonthCos, WeekSin, WeekCos]}
+    #extended replaces the plain month with a cyclical encoding of the date.
+    #The question is whether richer, but still booking-time, date features help.
+
   regression:
-    strict: {drop: [HasCompany]}             # only the booking fields the guest themselves supplied
+    strict: {drop: [HasCompany]}
     unverified: {add_numeric: [DaysInWaitingList, IsRepeatedGuest, PreviousBookingsNotCanceled],
                  add_categorical: [DepositType]}
     extended: {drop: [ArrivalMonth], add_numeric: [HasAgent, WeekendNightRatio, MonthSin, MonthCos, WeekSin, WeekCos]}
@@ -238,21 +258,27 @@ leakage_register:
      test: "no structural flag", reason: "Calendar basis of the derived weekday (ArrivalDOW); not a raw input."}
 tuning:
   svm:
-    subsample: 10000
-    n_iter: 16
+    subsample: 10000 #It is drawn randomly but kept in date order
+    n_iter: 16 #16 random combinations are tried in randomized search
     classification:
       scoring: roc_auc
+      #classification space has 6×6 = 36 combinations
       space:
         C: [0.1, 0.3, 1, 3, 10, 30]
+        #C :the penalty for misclassified or poorly fitted points. A small C gives a smoother, simpler model, and a large C fits the training data more tightly.
         gamma: [0.001, 0.003, 0.01, 0.03, 0.1, scale]
-
+        #gamma: how far the influence of a single training point reaches in the RBF kernel. A small gamma gives smooth, wide influence, and a large gamma gives wiggly, local fits. scale is scikit-learn's automatic default.
     regression:
       scoring: neg_mean_absolute_error
+      #regression space has 7×6×4 = 168
       space:
         C: [ 1, 3, 10, 30, 100, 300, 1000 ]
         gamma: [ 0.0003, 0.001, 0.003, 0.01, 0.03, scale ]
         epsilon: [ 0.01, 0.05, 0.1, 0.2 ]
+        #epsilon (regression only): the width of the "no penalty" tube around the prediction.
+        #Errors smaller than epsilon are ignored.
 
+    #compares GridSearchCV, RandomizedSearchCV and Optuna (TPE).
     comparison:
       ranges:
         classification:
@@ -273,18 +299,24 @@ tuning:
 
 dimred:
       k_grid: [5, 10, 15, 20, 26, 35, 50, 75, 100]
+      #If the score stops improving after the 95% point, the missing 5% did not matter. If it keeps improving, some of the missing 5% was useful.
       variance_levels: [0.80, 0.90, 0.95, 0.99]
+      #The code counts how many components are needed to explain 80%, 90%, 95% and 99% of the variance and writes it to pca_components_for_variance_<task>.csv
       k_scoring:
         classification: {model: logistic_regression, scoring: roc_auc}
         regression: {model: linear_regression, scoring: neg_mean_absolute_error}
-      k_rule: variance                 # variance | one_sd | best
+        #these models are the models used to find the best K
+      k_rule: variance                 #based on what K is choosen
       k_variance_level: 0.95
+      #More components always explain more variance, so "the k that covers the highest variance" would just be the largest k. That is why you need a rule to pick a sensible one.
       n_components:
         classification: null
         regression: null
+      #has a value if You want to force a specific k to test it, else it stays null to force the model to follow the rule
       models:
         classification: [logistic_regression, hist_gradient_boosting]
         regression: [linear_regression, hist_gradient_boosting]
+        #these models are trained on the previously choosen k
       models_extra:                    # added by --include-svm (slow)
         classification: [svm_rbf]
         regression: [svr_rbf]

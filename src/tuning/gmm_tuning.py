@@ -3,7 +3,11 @@ import time
 import pandas as pd
 from sklearn.metrics import davies_bouldin_score, silhouette_score
 
-from src.clustering.gmm import build_gmm_baseline, prepare_clustering_data
+from src.clustering.gmm import (
+    build_gmm_baseline,
+    prepare_clustering_data,
+    describe_gmm,
+)
 from src.common import save_table
 
 
@@ -13,6 +17,7 @@ def tune_gmm(ctx, cfg):
     seed = cfg["project"]["seed"]
     sample_size = min(cfg["tasks"]["clustering"]["silhouette_sample"], len(X))
     rows = []
+    fitted_models = []
 
     for n_components in [2, 3, 4, 5, 6, 8]:
         for covariance_type in ["diag", "tied"]:
@@ -25,6 +30,7 @@ def tune_gmm(ctx, cfg):
             start = time.perf_counter()
             labels = model.fit_predict(X)
             fit_seconds = time.perf_counter() - start
+            fitted_models.append((model, labels))
 
             silhouette = silhouette_score(
                 X,
@@ -60,3 +66,16 @@ def tune_gmm(ctx, cfg):
 
     print("\nSelected configuration:")
     print(results.loc[[best_index]].round(3).to_string(index=False))
+        # Generate visualization and cluster profiles
+    # for the selected GMM configuration.
+    best_model, best_labels = fitted_models[best_index]
+
+    describe_gmm(
+        ctx,
+        cfg,
+        X,
+        best_labels,
+        best_model,
+        prefix="gmm_tuned",
+    )
+    

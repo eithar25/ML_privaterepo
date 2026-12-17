@@ -4,15 +4,10 @@ HasAgent,0.107
 TotalNights,0.086
 StaysInWeekNights,0.086
 HasCompany,-0.084
-PreviousBookingsNotCanceled,-0.081
-ADR,0.073
 TotalGuests,0.072
 Adults,0.065
-IsRepeatedGuest,-0.05
 StaysInWeekendNights,0.045
 Children,0.036
 Babies,-0.018
 ArrivalWeekOfYear,0.012
-PreviousCancellationsAdj,0.01
-DaysInWaitingList,0.008
 WeekendNightRatio,0.003

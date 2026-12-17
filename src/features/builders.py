@@ -24,8 +24,10 @@ def add_features(df):
     d["ArrivalWeekOfYear"] = d.ArrivalDate.dt.isocalendar().week.astype(int)
     # cyclical encodings of the REAL arrival date (ArrivalDateWeekNumber is a Sunday-start counter, redundant with the
     # date: see the leakage register):
+    #gets the month coordinates wrt sin and cos
     month = d.ArrivalDate.dt.month
     d["MonthSin"], d["MonthCos"] = np.sin(2 * np.pi * month / 12), np.cos(2 * np.pi * month / 12)
+    #/2 converts them to fractions, x2 pi converts them to angles which can describe each month later
     d["WeekSin"], d["WeekCos"] = np.sin(2 * np.pi * d.ArrivalWeekOfYear / 53), np.cos(2 * np.pi * d.ArrivalWeekOfYear / 53)
     d["BookingDate"] = d.ArrivalDate - pd.to_timedelta(d.LeadTime, unit="D")
     return d
@@ -33,6 +35,7 @@ def add_features(df):
 
 def source_lineage(graph, column, trail=()):
     """Return the feature and its transitive dependencies; refuse cycles."""
+    #what original columns does this feature come from?, needed for the leakage register
     if column in trail:
         raise ValueError(f"Cyclic feature lineage: {(*trail, column)}")
     return {column}.union(*(source_lineage(graph, parent, (*trail, column))
@@ -59,12 +62,15 @@ def assert_no_forbidden(cfg, task, columns, allow_unverified=False):
     if allow_unverified:
         banned = {c for c in banned if reg[c].get("evidence") != "unverified"}
     graph = cfg["derived_features"]
+    #graph is the derived-feature map (derived_features), which says what each derived column was built from.
     bad = []
     for col in columns:
         if col in banned or col in replaced:
             bad.append(col)
             continue
         if (source_lineage(graph, col) - {col}) & banned:
+        # - {col} removes the column itself, leaving only its ancestors.
+        # & banned keeps only the ancestors that are banned. If any are left, the set is non-empty, which counts as true, and the feature is flagged.
             bad.append(col)
     target = cfg["tasks"][task].get("target")
     if target is not None and target in columns:
@@ -96,6 +102,8 @@ def model_feature_lists(cfg, task, model, variant="default"):
     model without changing any other model's inputs. The same leakage guard runs on the result, so an addition can never
     smuggle in a forbidden column.
     """
+    # adds any features that are specific to some model like linear_regression gets the 18 shared features plus ArrivalDateYear
+    #it passes through assert_no_forbidden as the specific feature didn't pass the guard before
     num, cat = feature_lists(cfg, task, variant)
     add = (cfg["tasks"][task].get("model_additions") or {}).get(model, {})
     num = num + [c for c in add.get("numeric", []) if c not in num]

@@ -1,6 +1,5 @@
 a,b,spearman
 StaysInWeekendNights,WeekendNightRatio,0.87
-IsRepeatedGuest,PreviousBookingsNotCanceled,0.87
 Adults,TotalGuests,0.86
 StaysInWeekNights,TotalNights,0.83
 HasCompany,HasAgent,-0.67

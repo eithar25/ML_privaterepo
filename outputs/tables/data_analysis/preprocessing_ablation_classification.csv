@@ -1,0 +1,9 @@
+variant,n_numeric,n_categorical,target_encoded,tree_cv_AUC,tree_cv_std,tree_val_AUC,linear_cv_AUC,linear_cv_std,linear_val_AUC
+"A  current default set (one-hot Country/Agent, ArrivalMonth categorical)",11,9,-,0.7198,0.0813,0.8218,0.7231,0.054,0.7936
+B  + target-encode Country and Agent,11,9,"Country,Agent",0.7147,0.0849,0.8169,0.7051,0.0612,0.7742
+C  + target-encode Agent only,11,9,Agent,0.7276,0.0741,0.821,0.7116,0.0645,0.789
+D  + target-encode Country only,11,9,Country,0.7146,0.0835,0.8157,0.7172,0.047,0.7771
+E  ArrivalMonth categorical -> MonthSin/MonthCos,13,8,-,0.7105,0.0678,0.8211,0.724,0.0536,0.7944
+"F  + HasAgent, WeekendNightRatio",11,9,-,0.7198,0.0813,0.8218,0.7231,0.054,0.7936
+G  + WeekSin/WeekCos (cyclical ISO week),13,9,-,0.7227,0.0637,0.8195,0.7223,0.0544,0.7937
+"H  everything new (E+F+G), one-hot Country/Agent",15,8,-,0.7247,0.0606,0.8194,0.7237,0.0539,0.7946

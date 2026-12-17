@@ -22,19 +22,22 @@ class QuantileClipper(BaseEstimator, TransformerMixin):
 
     def __init__(self, lower=0.0, upper=0.999):
         self.lower, self.upper = lower, upper
-
+    #fit runs on training data only
     def fit(self, X, y=None):
+        #The data can arrive as a pandas table (which has column names) or as a plain NumPy array (which has none)
         self.names_ = list(X.columns) if hasattr(X, "columns") else None
         X = np.asarray(X, float)
-        self.lo_ = np.nanquantile(X, self.lower, axis=0)
+        #np.asarray(X, float) converts the table to a NumPy array with decimal numbers, so the maths functions work the same way regardless of input type.
+        self.lo_ = np.nanquantile(X, self.lower, axis=0)# axis=0 means per row
+        #nanquantile ignores missing values
         self.hi_ = np.nanquantile(X, self.upper, axis=0)
         return self
-
+    #the applying step
     def transform(self, X):
         return np.clip(np.asarray(X, float), self.lo_, self.hi_)
 
     def get_feature_names_out(self, input_features=None):
-        names = input_features if input_features is not None else self.names_
+        names = input_features if input_features is not None else self.names_ #from the above function
         return np.asarray(names if names is not None else [f"x{i}" for i in range(len(self.lo_))], dtype=object)
 
 
@@ -47,7 +50,7 @@ def make_target_encoder(cfg):
     return TargetEncoder(smooth="auto", cv=k, shuffle=True, random_state=seed)
 
 
-# Preprocessing chosen by MODEL FAMILY (spec Section 6: "scale or normalise where required by the selected model").
+# Preprocessing chosen by MODEL FAMILY
 # The boolean used by the model catalogs (`scale`) selects the row; this table is exported by `python main.py analyze`
 # as outputs/tables/preprocessing_by_model_family.csv so the report documents it.
 FAMILY_PREPROCESSING = [
@@ -81,13 +84,15 @@ def make_preprocessor(numeric, categorical, cfg, scale, task=None, te_cols=None,
     if task is not None and guard:
         assert_no_forbidden(cfg, task, list(numeric) + list(categorical), allow_unverified=allow_unverified)
     pp = cfg["preprocessing"]
+    #te-> target encoding
     if te_cols is None:
         te_cols = cfg["tasks"][task].get("target_encode", []) if task else []
     if task == "clustering":
         te_cols = []                                   # unsupervised: a supervised encoder would feed the outcome in
+    #high cardinality
     hc = [c for c in categorical if c in te_cols]
     low = [c for c in categorical if c not in hc]
-    ohe_kw = dict(handle_unknown="infrequent_if_exist", min_frequency=pp["min_category_frequency"], sparse_output=False)
+    ohe_kw = dict(handle_unknown="infrequent_if_exist", min_frequency=pp["min_category_frequency"], sparse_output=False) #This decides what happens when a level shows up at prediction time that was not seen in training
     parts = []
     if not scale:
         if numeric:
@@ -111,7 +116,7 @@ def make_preprocessor(numeric, categorical, cfg, scale, task=None, te_cols=None,
             parts.append(("oth", Pipeline([("imp", SimpleImputer(strategy="median")),
                                            ("sc", StandardScaler())]), other))
     if low:
-        parts.append(("cat", OneHotEncoder(**ohe_kw), low))
+        parts.append(("cat", OneHotEncoder(**ohe_kw), low))#** unpacks the dictionary into named arguments
     if hc:
         # Cross-fitted (internal k-fold) + smoothed: a row's own label never reaches its own encoding, and the
         # statistics come from the rows passed to .fit() only. Unseen levels fall back to the training target mean.

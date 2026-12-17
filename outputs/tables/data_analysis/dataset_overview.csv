@@ -3,7 +3,7 @@ rows,79330
 source_columns,31
 numeric_columns,18
 text_columns,13
-memory_MB,80.5
+memory_MB,72.3
 first_arrival,2015-07-01
 last_arrival,2017-08-31
 schema_matches_H2_spec,True

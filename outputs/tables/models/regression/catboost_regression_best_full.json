@@ -1,0 +1,11 @@
+{
+    "mode": "full",
+    "training_rows": 32806,
+    "best_params": {
+        "learning_rate": 0.01,
+        "l2_leaf_reg": 3,
+        "iterations": 500,
+        "depth": 4
+    },
+    "best_cv_mae": 19.61852108280213
+}

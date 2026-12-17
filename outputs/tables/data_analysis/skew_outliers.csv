@@ -4,8 +4,6 @@ StaysInWeekendNights,1.08,0.16,0.15,6.0,14.0
 StaysInWeekNights,2.77,-0.25,1.25,15.0,34.0
 Children,3.55,3.2,8.87,2.0,3.0
 Babies,38.87,13.05,0.77,1.0,10.0
-PreviousCancellationsAdj,25.4,14.58,0.91,5.0,21.0
-PreviousBookingsNotCanceled,17.47,8.09,2.86,29.97,58.0
 DaysInWaitingList,14.39,7.82,1.77,223.0,391.0
 TotalNights,3.49,0.29,2.12,21.0,48.0
 TotalGuests,0.82,-0.09,36.93,5.0,12.0

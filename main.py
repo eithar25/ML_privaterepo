@@ -14,6 +14,8 @@
   python main.py compare --models random_forest --metric r2   # one model, ranked by R2
   python main.py compare --fast                     # smoke test of the comparison code path (1 trial per model)
   python main.py cluster --algorithm kmeans
+  python main.py cluster --algorithm kmeans --tune    # Optuna-tuned K-Means (internal criteria only)
+  python main.py tune --task classification --model decision_tree   # Optuna tuning of the decision tree
   python main.py cluster --algorithm agglomerative [--tune]   # Task C: baseline, and baseline + tuned
   python main.py seasonal                            # per-month validation scores + seasonal baselines (season-robustness check)
   python main.py ablate                              # preprocessing / feature-engineering ablation (justifies the defaults)
@@ -163,10 +165,16 @@ def cmd_tune(ctx, cfg, args):
             cfg["project"]["seed"], quick=args.quick
         )
 
+    elif args.model == "decision_tree":
+        from src.tuning.Dtree_tuning import tune_tree_classifier, tune_tree_regressor
+
+        fn = tune_tree_classifier if args.task == "classification" else tune_tree_regressor
+        fn(ctx, cfg, quick=args.quick)
+
     else:
         sys.exit(
             "Available tuners: svm, logistic_regression, "
-            "xgboost_regressor, catboost, xgboost"
+            "xgboost_regressor, catboost, xgboost, decision_tree"
         )
 
 
@@ -212,10 +220,15 @@ def cmd_cluster(ctx, cfg, args):
             print(tuned["trials"].round(3).to_string(index=False))
         return
 
-    if args.algorithm == "kmeans":
+    if args.algorithm == "kmeans":                                   #NEW
+        if getattr(args, "tune", False):                                #NEW
+            from src.clustering.kmeans_tuned import run_kmeans_tuned     #NEW
+            summary, trials, profile = run_kmeans_tuned(ctx, cfg)         #NEW
+            print(summary.round(3).to_string(index=False))                  #NEW
+            return
 
         base, sweep, profile = run_kmeans(ctx, cfg)
-        print(base.round(3).to_string(index=False));
+        print(base.round(3).to_string(index=False))
         print(sweep.round(3).to_string(index=False))
 
     elif args.algorithm == "birch":

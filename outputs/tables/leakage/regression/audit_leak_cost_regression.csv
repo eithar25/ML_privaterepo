@@ -1,13 +1,13 @@
 setting,R2,gain_vs_reference_R2
-+ Company (quality),0.6837533365383763,0.0041
-+ PreviousCancellations (outcome_derived),0.6800645453439481,0.0004
-+ LifeDays (outcome_derived),0.6799532650041671,0.0003
-+ RequiredCarParkingSpaces (post_booking_suspected),0.6798756771244185,0.0002
-reference (booking-time columns the evidence accepts),0.6796774090619766,0.0
-+ StatusDaysFromArrival (outcome_derived),0.6792712127847602,-0.0004
-+ RoomMismatch (post_booking_suspected),0.677121950326558,-0.0026
-+ IsCanceled (outcome_derived),0.6771186482072523,-0.0026
-+ ReservationStatus (outcome_derived),0.674677432310705,-0.005
-+ AssignedRoomType (post_booking_suspected),0.6734939717480434,-0.0062
-+ ReservationStatusDate (outcome_derived),0.6704893683048085,-0.0092
-+ ArrivalDateWeekNumber (quality),0.6437668918479933,-0.0359
++ Company (quality),0.67903572032497,0.0027
++ StatusDaysFromArrival (outcome_derived),0.678760291250482,0.0024
++ IsCanceled (outcome_derived),0.6784709567694471,0.0021
++ ReservationStatus (outcome_derived),0.6781275065489141,0.0018
++ PreviousCancellations (outcome_derived),0.6775609721463376,0.0012
++ RoomMismatch (post_booking_suspected),0.6775312201304129,0.0012
++ LifeDays (outcome_derived),0.6771238190177791,0.0008
+reference (booking-time columns the evidence accepts),0.6763453379535717,0.0
++ AssignedRoomType (post_booking_suspected),0.6755409693973574,-0.0008
++ RequiredCarParkingSpaces (post_booking_suspected),0.6683815382850273,-0.008
++ ReservationStatusDate (outcome_derived),0.666865242542688,-0.0095
++ ArrivalDateWeekNumber (quality),0.6353986790395347,-0.0409

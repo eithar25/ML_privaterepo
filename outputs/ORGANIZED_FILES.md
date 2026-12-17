@@ -64,10 +64,24 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 
 ## figures/models/clustering
 
+- `agglomerative_dendrogram.png` - python main.py cluster --algorithm agglomerative
+- `agglomerative_k_selection.png` - python main.py cluster --algorithm agglomerative
+- `agglomerative_pca_baseline.png` - python main.py cluster --algorithm agglomerative
+- `agglomerative_pca_tuned.png` - python main.py cluster --algorithm agglomerative
 - `birch_cluster_sizes.png` - python main.py cluster
 - `cluster_k_selection.png` - python main.py cluster
 - `cluster_pca_baseline.png` - python main.py cluster
+- `cluster_pca_tuned.png` - python main.py cluster
+- `cluster_tuning_search.png` - python main.py cluster
 - `gmm_clusters_pca.png` - python main.py cluster
+- `gmm_tuned_clusters_pca.png` - python main.py cluster
+- `kmeans_tuned_cluster_sizes.png` - python main.py cluster
+
+## figures/dimensionality_reduction
+
+- `lda_projection_classification.png` - python main.py dimred
+- `pca_2d_by_class_classification.png` - python main.py dimred
+- `pca_variance_and_k_classification.png` - python main.py dimred
 
 ## figures/seasonal_analysis
 
@@ -97,6 +111,8 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `pca_components_needed.csv` - python main.py dimred
 - `pca_explained_variance.csv` - python main.py dimred
 - `pca_top_loadings.csv` - python main.py dimred
+- `preprocessing_ablation_classification.csv` - python main.py ablate
+- `preprocessing_ablation_regression.csv` - python main.py ablate
 - `preprocessing_by_model_family.csv` - python main.py analyze
 - `row_filtering.csv` - python main.py analyze
 - `row_filtering_regression.csv` - python main.py analyze
@@ -155,11 +171,16 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `confusion_matrix_val_hist_gradient_boosting.csv` - python main.py train
 - `confusion_matrix_val_logistic_regression.csv` - python main.py train
 - `confusion_matrix_val_logistic_regression_tuned.csv` - python main.py train
+- `confusion_matrix_val_svm_rbf.csv` - python main.py train
+- `confusion_matrix_val_svm_rbf_tuned.csv` - python main.py train
 - `confusion_matrix_val_xgboost.csv` - python main.py train
 - `logistic_regression_tuned_results.csv` - python main.py tune
 - `logistic_regression_tuning_trials.csv` - python main.py tune
-- `xgboost_tuned_results.csv` - python main.py tune
-- `xgboost_tuning_trials.csv` - python main.py tune
+- `svm_kernel_comparison_classification.csv` - python main.py tune
+- `tuning_svm_classification_best.json` - python main.py tune
+- `tuning_svm_classification_trials.csv` - python main.py tune
+- `xgboost_classification_best_full.json` - python main.py tune
+- `xgboost_classification_trials_full.csv` - python main.py tune
 
 ## tables/models/regression
 
@@ -167,9 +188,25 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `baseline_regression_mae_comparison.csv` - python main.py compare
 - `baseline_regression_mae_trials.csv` - python main.py compare
 - `baseline_regression_results.csv` - python main.py train
+- `catboost_regression_best_full.json` - python main.py tune
+- `catboost_regression_trials_full.csv` - python main.py tune
+- `svm_kernel_comparison_regression.csv` - python main.py tune
+- `tuning_svm_regression_best.json` - python main.py tune
+- `tuning_svm_regression_trials.csv` - python main.py tune
+- `xgboost_tuned_results.csv` - python main.py tune
+- `xgboost_tuning_trials.csv` - python main.py tune
 
 ## tables/models/clustering
 
+- `agglomerative_baseline_results.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_cluster_profile.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_cluster_sizes.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_comparison.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_data_scope.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_selection_stability.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_stability.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_tuned_results.csv` - python main.py cluster --algorithm agglomerative
+- `agglomerative_tuning_trials.csv` - python main.py cluster --algorithm agglomerative
 - `baseline_clustering_results.csv` - python main.py train
 - `birch_baseline_results.csv` - python main.py cluster
 - `birch_categorical_profile.csv` - python main.py cluster
@@ -177,9 +214,16 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `birch_cluster_sizes.csv` - python main.py cluster
 - `birch_tuning_results.csv` - python main.py cluster
 - `gmm_cluster_profiles.csv` - python main.py cluster
+- `gmm_tuned_cluster_profiles.csv` - python main.py cluster
 - `gmm_tuning_results.csv` - python main.py cluster
 - `kmeans_baseline_cluster_profile.csv` - python main.py cluster
 - `kmeans_k_sweep.csv` - python main.py cluster
+- `kmeans_tuned_categorical_profile.csv` - python main.py cluster
+- `kmeans_tuned_cluster_profile.csv` - python main.py cluster
+- `kmeans_tuned_cluster_sizes.csv` - python main.py cluster
+- `kmeans_tuned_subcluster_profile.csv` - python main.py cluster
+- `kmeans_tuned_subcluster_trials.csv` - python main.py cluster
+- `kmeans_tuning_trials.csv` - python main.py cluster
 
 ## tables/dimensionality_reduction
 
@@ -196,3 +240,13 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `validation_by_month_classification.csv` - python main.py seasonal
 - `validation_by_month_regression.csv` - python main.py seasonal
 - `validation_by_month_regression_mae.csv` - python main.py compare
+
+## tables/_other
+
+- `tuned_classification_results.csv` - python main.py analyze
+- `tuned_clustering_results.csv` - python main.py analyze
+- `tuned_decision_tree_classification.csv` - python main.py analyze
+- `tuned_decision_tree_regression.csv` - python main.py analyze
+- `tuned_regression_results.csv` - python main.py analyze
+- `tuning_decision_tree_classification_trials.csv` - python main.py analyze
+- `tuning_decision_tree_regression_trials.csv` - python main.py analyze

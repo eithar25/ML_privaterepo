@@ -1,0 +1,10 @@
+variant,n_numeric,n_categorical,target_encoded,tree_cv_R2,tree_cv_std,tree_val_R2,tree_val_MAE,linear_cv_R2,linear_cv_std,linear_val_R2,linear_val_MAE
+"A  current default set (one-hot Country/Agent, ArrivalMonth categorical)",9,9,-,0.4532,0.1845,0.6964,14.6975,0.4003,0.1831,0.6662,15.4656
+B  + target-encode Country and Agent,9,9,"Country,Agent",0.4529,0.1815,0.7014,14.5959,0.3892,0.203,0.6581,15.6477
+C  + target-encode Agent only,9,9,Agent,0.4542,0.18,0.697,14.7126,0.3859,0.2029,0.6581,15.6598
+D  + target-encode Country only,9,9,Country,0.4439,0.193,0.6945,14.7134,0.4018,0.1852,0.6663,15.4589
+E  ArrivalMonth categorical -> MonthSin/MonthCos,11,8,-,0.3819,0.2443,0.6938,14.5539,0.1419,0.671,0.651,15.6322
+"F  + HasAgent, WeekendNightRatio",11,9,-,0.4546,0.1835,0.6947,14.6855,0.4001,0.1836,0.6662,15.4696
+G  + WeekSin/WeekCos (cyclical ISO week),11,9,-,0.3796,0.2444,0.6926,14.7021,0.3249,0.1291,0.6702,15.3631
+H  + ArrivalDateYear (booking-time price-level trend; validation is a year no training row has seen),10,9,-,0.4626,0.1701,0.686,14.939,0.4008,0.2262,0.7266,14.0256
+I  H + target-encode Agent only,10,9,Agent,0.4635,0.1671,0.696,14.7599,0.4027,0.2212,0.7076,14.8715

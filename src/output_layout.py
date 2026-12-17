@@ -116,7 +116,6 @@ TABLES = {
         "confusion_matrix_val_logistic_regression_tuned", "confusion_matrix_val_xgboost",
         "confusion_matrix_val_svm_rbf_tuned",
         "logistic_regression_tuned_results", "logistic_regression_tuning_trials",
-        "xgboost_tuning_trials", "xgboost_tuned_results",
         "tuning_svm_classification_trials", "svm_kernel_comparison_classification",
         "optimizer_comparison_classification", "optimizer_comparison_classification_trials",
     ],
@@ -133,6 +132,8 @@ TABLES = {
         "tuning_svm_regression_trials", "svm_kernel_comparison_regression",
         "optimizer_comparison_regression", "optimizer_comparison_regression_trials",
         "catboost_regression_trials", "catboost_regression_best",
+        "xgboost_tuning_trials", "xgboost_tuned_results",
+
     ],
     "models/clustering": [
         "baseline_clustering_results", "kmeans_k_sweep", "kmeans_baseline_cluster_profile",
