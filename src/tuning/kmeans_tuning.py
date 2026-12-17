@@ -192,7 +192,7 @@ def _split_largest(X, d, labels, num, cat, ccfg, cfg, seed):
     save_table(_profile(db, models[k].labels_, num, cat), cfg, "kmeans_tuned_subcluster_profile")
 
 
-def run_kmeans_tuned(ctx, cfg):
+def tune_kmeans(ctx, cfg):
     """Hyper-parameter search for K-Means (Optuna or grid search). The best configuration is the one with the best silhouette among those without a tiny cluster. The best model is fitted on all rows and saved."""
     seed = cfg["project"]["seed"]
     ccfg = dict(cfg["tasks"]["clustering"])            
@@ -225,7 +225,7 @@ def run_kmeans_tuned(ctx, cfg):
 
     # 3) stability, summary, plots, profile
     ari_mean, ari_min = _stability(X, labels, params, seed, t["stability_runs"])
-    summary = pd.DataFrame([{"algorithm": "kmeans", "config": f"tuned ({t['method']})", **best.to_dict(), "n_clusters": k,
+    summary = pd.DataFrame([{"algorithm": "kmeans", "config": f"tuned ({t['method']})", **best.rename(index={"algorithm": "solver"}).to_dict(), "n_clusters": k,
                              "stability_ari_mean": ari_mean, "stability_ari_min": ari_min,
                              "n_rows": len(X), "n_matrix_columns": X.shape[1]}])
     save_table(summary, cfg, "tuned_clustering_results", index=False)

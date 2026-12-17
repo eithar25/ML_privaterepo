@@ -42,6 +42,7 @@ from src.tuning.agglomerative_tuning import tune_agglomerative
 from src.tuning.birch_tuning import tune_birch
 from src.tuning.CatBoostRegressor_tuning import tune_catboost
 from src.tuning.XGBoostClassifier_tuning import tune_xgboost
+from src.tuning.kmeans_tuning import tune_kmeans
 
 
 pd.set_option("display.width", 220)
@@ -222,8 +223,7 @@ def cmd_cluster(ctx, cfg, args):
 
     if args.algorithm == "kmeans":                                   #NEW
         if getattr(args, "tune", False):                                #NEW
-            from src.clustering.kmeans_tuned import run_kmeans_tuned     #NEW
-            summary, trials, profile = run_kmeans_tuned(ctx, cfg)         #NEW
+            summary, trials, profile = tune_kmeans(ctx, cfg)         #NEW
             print(summary.round(3).to_string(index=False))                  #NEW
             return
 
