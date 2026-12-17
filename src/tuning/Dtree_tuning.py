@@ -41,16 +41,6 @@ def _prepare_folds(base, Xtr, ytr, cfg):
     return folds
 
 
-def _choose_threshold(tree_proto, params, folds):
-    """Cut-off that maximises accuracy on the out-of-fold CV predictions (TRAIN only; validation is never used to pick it)."""
-    ys, ps = [], []
-    for A, ya, B, yb in folds:
-        t = clone(tree_proto).set_params(**params).fit(A, ya)
-        ps.append(t.predict_proba(B)[:, 1])
-        ys.append(yb)
-    y, p = np.concatenate(ys), np.concatenate(ps)
-    grid = np.linspace(0.05, 0.95, 91)
-    return float(grid[int(np.argmax([accuracy_score(y, p >= g) for g in grid]))])
 
 
 def _tune(task, ctx, cfg, quick):
@@ -117,11 +107,7 @@ def _tune(task, ctx, cfg, quick):
     if task == "classification":
         pv = best.predict_proba(Xva)[:, 1]
         m = classification_metrics(yva, pv)
-        thr = _choose_threshold(tree_proto, study.best_params, folds)
-        yhat = pv >= thr
-        m.update({"threshold": thr, "Accuracy_at_thr": accuracy_score(yva, yhat),
-                  "Precision_at_thr": precision_score(yva, yhat), "Recall_at_thr": recall_score(yva, yhat),
-                  "F1_at_thr": f1_score(yva, yhat)})
+        
     else:
         m = regression_metrics(yva, best.predict(Xva))
 

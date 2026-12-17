@@ -1,0 +1,9 @@
+model,config,status,val_Accuracy,val_Precision,val_Recall,val_F1,val_ROC_AUC,val_PR_AUC
+logistic_regression,baseline,MISSING - run the tuner,,,,,,
+logistic_regression,tuned,MISSING - run the tuner,,,,,,
+xgboost,baseline,MISSING - run the tuner,,,,,,
+xgboost,tuned,MISSING - run the tuner,,,,,,
+decision_tree,baseline,ok,0.6809534723813889,0.5133913043478261,0.5159035302341839,0.5146443514644351,0.6396107454425017,0.42528443255680237
+decision_tree,tuned,ok,0.6940178776071511,0.5206397233628701,0.8420132820692066,0.6434294871794872,0.8069678866181975,0.6379194747946035
+svm,baseline,MISSING - run the tuner,,,,,,
+svm,tuned,MISSING - run the tuner,,,,,,

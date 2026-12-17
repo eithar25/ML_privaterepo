@@ -12,11 +12,13 @@ PAIRS = {
     "classification": {
         "logistic_regression": ("classification_logistic_regression_baseline", "classification_logistic_regression_tuned"),
         "xgboost":             ("classification_xgboost_baseline", "models/xgboost_classification_best"),
+        "decision_tree":       ("classification_decision_tree_baseline", "classification_decision_tree_tuned"),
         "svm":                 ("classification_svm*_baseline", "classification_svm*_tuned"),
     },
     "regression": {
         "xgboost_regressor": ("regression_xgboost_regressor_baseline", "regression_xgboost_regressor_tuned"),
         "catboost":          ("regression_catboost_baseline", "models/catboost_regression_best"),
+        "decision_tree":     ("regression_decision_tree_baseline", "regression_decision_tree_tuned"),
         "svr":               ("regression_svr*_baseline", "regression_svr*_tuned"),
     },
 }
