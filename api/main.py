@@ -7,6 +7,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from api.results import catalog, locate, records
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, mean_absolute_error, mean_squared_error,
                              precision_score, r2_score, recall_score, roc_auc_score, roc_curve)
 
@@ -19,7 +20,7 @@ SEL = TAB / "models/selected_models.json"  # written by `python main.py evaluate
 
 
 def selected(t):
-    try: return json.loads(SEL.read_text())[t]["model"]
+    try: return selected_info()[t]["model"]
     except Exception: return None
 
 DEFAULTS = {"IsCanceled": 0, "LeadTime": 60, "ArrivalDateYear": 2017, "ArrivalDateMonth": "July", "ArrivalDateWeekNumber": 27, "ArrivalDateDayOfMonth": 15,
@@ -115,8 +116,10 @@ def insight(mid: str):
 
 @app.get("/api/selected")
 def selected_info():
-    try: return json.loads(SEL.read_text())
-    except Exception: return {}
+    try:
+        p = locate(TAB, "models/selected_models.json")
+        return json.loads(p.read_text(encoding="utf-8")) if p else {}
+    except (OSError, ValueError): return {}
 
 @app.get("/api/tables")
 def tables(): return sorted(p.relative_to(TAB).as_posix() for p in TAB.rglob("*.csv"))
@@ -124,9 +127,28 @@ def tables(): return sorted(p.relative_to(TAB).as_posix() for p in TAB.rglob("*.
 
 @app.get("/api/tables/{name:path}")
 def table(name: str):
-    f = (TAB / name).resolve()
-    if TAB.resolve() not in f.parents or not f.exists(): raise HTTPException(404)
-    return pd.read_csv(f).head(500).astype(object).where(lambda d: d.notna(), None).to_dict("records")
+    f = locate(TAB, name)
+    if f is None or f.suffix.lower() != ".csv": raise HTTPException(404, f"Result not found: {name}")
+    return records(f)[:10000]
+
+
+@app.get("/api/results")
+def results():
+    return catalog(TAB, models())
+
+
+@app.get("/api/status")
+def status():
+    return dict(raw_available=RAW.is_file(), artifacts=len(models()),
+                final_test={t: bool(locate(TAB, f"final_test_results_{t}.csv")) for t in TARGET})
+
+
+@app.get("/api/plots/{name:path}")
+def plot(name: str):
+    p = locate(ROOT / "outputs" / "plot_data", str(Path(name).with_suffix(".json")))
+    if p is None: raise HTTPException(404, "Interactive plot data not exported yet")
+    return json.loads(p.read_text(encoding="utf-8"))
+
 
 
 @app.get("/api/figures")
@@ -145,6 +167,15 @@ def raw():
 
 @app.get("/api/dataset")
 def dataset():
+    if not RAW.is_file():
+        overview = records(locate(TAB, "data_analysis/dataset_overview.csv"))
+        info = {next(iter(r.values())): r["value"] for r in overview}
+        missing = records(locate(TAB, "data_analysis/missing_values.csv"))
+        profile = records(locate(TAB, "data_analysis/variable_profile.csv"))
+        return dict(rows=int(info["rows"]), cols=int(info["source_columns"]), duplicates=None,
+                    cancel_rate=None, columns=[r["column"] for r in profile],
+                    missing=[dict(column=next(iter(r.values())), missing=r["missing_n"]) for r in missing],
+                    source="saved data analysis tables", raw_available=False)
     d = raw(); m = d.isna().sum().sort_values(ascending=False); cols = [c for c in d.columns if c not in ("ArrivalDate", "StatusDate", "is_duplicate")]
     dup = int(d["is_duplicate"].sum()) if "is_duplicate" in d else int(d.duplicated().sum())
     return dict(rows=len(d), cols=len(cols), duplicates=dup, cancel_rate=float(d["IsCanceled"].mean()), columns=cols,
@@ -153,6 +184,7 @@ def dataset():
 
 @app.get("/api/eda/{col}")
 def eda(col: str):
+    if not RAW.is_file(): raise HTTPException(404, "Add data/H2.csv for live column distributions.")
     d = raw()
     if col not in d: raise HTTPException(404)
     k = pd.cut(d[col], 12).astype(str) if pd.api.types.is_numeric_dtype(d[col]) and d[col].nunique() > 20 else d[col].astype(str)
@@ -166,6 +198,9 @@ def score(mid, df):
     names = getattr(p, "feature_names_in_", None)
     if names is None: names = getattr(p, "feature_names_", None)
     if names is not None: df = df.reindex(columns=list(names))
+    if names is not None and hasattr(p, "get_cat_feature_indices"):
+        from src.regression.CatBoostRegressor import prepare_catboost_data
+        df = prepare_catboost_data(df, [list(names)[i] for i in p.get_cat_feature_indices()])
     if task_of(mid) == "classification" and hasattr(p, "predict_proba"): return p.predict_proba(df)[:, 1]
     return p.predict(df)
 

@@ -51,5 +51,11 @@ def save_fig(fig, cfg, name):
     except Exception:
         pass
     fig.savefig(path, dpi=130, bbox_inches="tight")
+    # Optional GUI data; does not change the PNG, fitting or any evaluation.
+    try:
+        from src.plot_export import export_figure
+        export_figure(fig, _dir(cfg, "outputs", "plot_data") / f"{name}.json")
+    except Exception as exc:
+        print(f"[interactive output skipped] {name}: {exc}")
     plt.close(fig)
     return path

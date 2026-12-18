@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {BarChart,Bar,LineChart,Line,XAxis,YAxis,Tooltip,Legend,ResponsiveContainer,CartesianGrid} from 'recharts'
 import {api,useGet} from './api'
-export const C=['#1d6b66','#a97c25','#16233a','#b7791f','#5d6b7e','#b3402f']
+export const C=['#28654e','#b99451','#436b65','#ab6947','#7e8b65','#9e4f39']
 export const Card=({t,cls='',children})=><section className={'card '+cls}>{t&&<h3>{t}</h3>}{children}</section>
 export const Stat=({l,v})=><div className="card stat"><span>{l}</span><b>{v}</b></div>
 export const Chips=({v,set,items,cls=''})=><div className={'chips '+cls}>{items.map(([k,l])=><button key={k} className={k===v?'on':''} onClick={()=>set(k)}>{l}</button>)}</div>
