@@ -12,3 +12,6 @@ pytest>=8.0
 optuna>=3.6
 xgboost>=1.8
 catboost
+fastapi
+uvicorn[standard]
+python-multipart
