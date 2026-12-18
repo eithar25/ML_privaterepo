@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {BarChart,Bar,LineChart,Line,XAxis,YAxis,Tooltip,Legend,ResponsiveContainer,CartesianGrid,Cell} from 'recharts'
 import {useGet} from './api'
 import {C,Card,Chips,Load,fmt,AutoChart} from './ui'
+import {InteractiveFigure} from './Figures'
 const col=v=>{v=String(v??'').toLowerCase();return /excl|outcome|leak|proven/.test(v)?'#b5452f':/target|label/.test(v)?'#5b82b0':/unverif/.test(v)?'#b8860b':/quality|defect/.test(v)?'#8a6d1f':v?'#2f7d4f':'#d9d2c0'}
 const Note=({n})=>n?<p className="cap">{n}</p>:null
 function Chart({f,c,x,y,title,note,by,where,sort,top,lab,h=260}){
@@ -9,7 +10,7 @@ function Chart({f,c,x,y,title,note,by,where,sort,top,lab,h=260}){
   return <Card t={title}><Note n={note}/><Load s={s}>{rows=>{
     if(!rows.length)return <p className="mut">Empty table.</p>
     const wh=where?(Array.isArray(where[0])?where:[where]):[];let r=rows.filter(q=>wh.every(([k,v])=>q[k]==v))
-    const xk=x??Object.keys(r[0])[0],ys=y||[Object.keys(r[0]).find(k=>typeof r[0][k]==='number')]
+    if(!r.length)return <p className="mut">No matching rows.</p>; const xk=x??Object.keys(r[0])[0],ys=y||[Object.keys(r[0]).find(k=>typeof r[0][k]==='number')]
     r=r.map(q=>({...q,_l:lab?lab.map(k=>q[k]).join(' · '):String(q[xk])}))
     if(sort)r=[...r].sort((a,b)=>b[ys[0]]-a[ys[0]]);if(top)r=r.slice(0,top)
     const hb=c==='hbar',Ch=c==='line'?LineChart:BarChart
@@ -23,7 +24,7 @@ function Tbl({f,title,note,cols,sort,max=12}){
   return <Card t={title}><Note n={note}/><Load s={s}>{rows=>{let r=rows;if(sort)r=[...r].sort((a,b)=>b[sort]-a[sort]);const ks=cols||Object.keys(r[0]||{})
     return <div className="scroll"><table><thead><tr>{ks.map(k=><th key={k}>{k||'#'}</th>)}</tr></thead><tbody>{r.slice(0,max).map((q,i)=><tr key={i}>{ks.map(k=><td key={k}>{fmt(q[k])??'—'}</td>)}</tr>)}</tbody></table></div>}}</Load></Card>
 }
-function Fig({f,title,note}){return <Card t={title}><Note n={note}/><a href={'/figures/'+f} target="_blank" rel="noreferrer"><img className="fig figc" src={'/figures/'+f} alt={title||f} loading="lazy" onError={e=>{e.target.replaceWith(Object.assign(document.createElement('p'),{textContent:'Figure not found: '+f,className:'mut'}))}}/></a></Card>}
+function Fig(props){return <InteractiveFigure {...props}/>}
 function Verdicts(){
   const s=useGet('/tables/leakage/shared/evidence_verdict_summary.csv'),[all,setAll]=useState(false),T=['classification','regression','clustering']
   return <Card t="Verdict per column"><Load s={s}>{rows=>{const flag=r=>T.some(t=>/outcome|leak|unverif|quality|defect|proven/i.test(r[t]||'')),l=all?rows:rows.filter(flag),vals=[...new Set(rows.flatMap(r=>T.map(t=>r[t])).filter(Boolean))]

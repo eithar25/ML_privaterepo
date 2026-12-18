@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer,CartesianGrid,Cell,ReferenceLine} from 'recharts'
 import {api,useGet} from './api'
 import {Card,Chips,Load,Stat,fmt} from './ui'
+import {InteractiveFigure} from './Figures'
 const RED='#b3402f',AMB='#b7791f',TEAL='#1d6b66',INK='#16233a'
 const tone=r=>r.role==='included'?'safe':r.verdict==='NOT DEMONSTRATED'?'defn':'leak'
 const TONE={leak:[RED,'Filled in after booking'],defn:[AMB,'Excluded by definition'],safe:[TEAL,'Safe to use']}
@@ -65,6 +66,6 @@ export function Field(){
       <div className="grid"><Card t={f.feature}><p style={{marginTop:0}}>{f.meaning}</p>{fired(f).length?fired(f).map(x=><p key={x.n} style={{margin:'4px 0'}}><b>Test {x.n} ({TESTS[x.n-1][1]}):</b> {detail(f,x)}</p>):<p className="mut">No test fired for this field.</p>}</Card>
         <Card t="Key numbers"><table><tbody><tr><td>Has a value: cancelled / stayed</td><td><b>{pf(f.nonzero_cancelled)} / {pf(f.nonzero_stayed)}</b></td></tr><tr><td>Average: cancelled / no-show / stayed</td><td><b>{fmt(f.mean_canceled)} / {fmt(f.mean_noshow)} / {fmt(f.mean_checkout)}</b></td></tr>
           <tr><td>Change as the booking ages</td><td><b>{fmt(Number(f.d_adjusted))}</b></td></tr><tr><td>No-show position (0 = like cancelled, 1 = like stayed)</td><td><b>{fmt(Number(f.noshow_position))}</b></td></tr><tr><td>{task==='classification'?'AUC':'R²'} on its own</td><td><b>{fmt(Number(f.strength))}</b></td></tr></tbody></table></Card></div>
-      {fg?<Card t="Four views of the same field"><img className="fig" src={fg.url} alt={`Timeline evidence for ${f.feature}`}/><details><summary className="mut">How to read the four panels</summary><p className="small">A: does the value rise with the booking’s age? B: where do no-shows sit, near cancelled or near stayed? C: the same comparison at equal booking age. D: how the value relates to the outcome.</p></details></Card>
+      {fg?<InteractiveFigure f={fg.name} title="Four views of the same field"/>
         :<Card><p className="mut" style={{margin:0}}>{figs?'No figure for this field yet. Run python main.py timeline to create one per field.':'Loading…'}</p></Card>}</>}}</ByTask>
 }
