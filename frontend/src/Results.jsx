@@ -26,12 +26,183 @@ export function DataTable({rows,columns,initial=12}){
   return <><div className="bar table-tools"><input aria-label="Filter table" placeholder="Filter rows…" value={q} onChange={e=>{setQ(e.target.value);setPage(0)}}/><span className="mut">{shown.length} rows</span><button className="btn ghost sm" onClick={()=>{const csv=[keys,...shown.map(r=>keys.map(k=>r[k]??''))].map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Export CSV</button></div><div className="scroll"><table><thead><tr>{keys.map(k=><th key={k}><button className="sort" onClick={()=>setSort({key:k,dir:sort.key===k?-sort.dir:1})}>{k.replace(/^Unnamed: \d+$/,'Label')} {sort.key===k?(sort.dir===1?'↑':'↓'):''}</button></th>)}</tr></thead><tbody>{shown.slice(p*initial,(p+1)*initial).map((r,i)=><tr key={i}>{keys.map(k=><td key={k} className={finite(r[k])?'number-cell':''}>{typeof r[k]==='boolean'?(r[k]?'Yes':'No'):display(r[k])}</td>)}</tr>)}</tbody></table></div>{!shown.length&&empty('No matching rows.')}<div className="pager"><button className="btn ghost sm" disabled={!p} onClick={()=>setPage(p-1)}>Previous</button><span>{p+1} / {count}</span><button className="btn ghost sm" disabled={p>=count-1} onClick={()=>setPage(p+1)}>Next</button></div></>
 }
 export function MetricPicker({task,metric,setMetric,list}){return <label className="inline-field">Metric <select value={metric} onChange={e=>setMetric(e.target.value)}>{(list||metrics(task)).map(k=><option key={k} value={k}>{mark(k)} {low(k)?'↓':'↑'}</option>)}</select></label>}
-export function Compare({task,embedded=false}){
-  const table=useGet('/tables/baseline_vs_tuned_'+task+'.csv'),[mk,setMk]=useState(metrics(task)[0])
-  return <Card t="Baseline vs tuned · validation"><div className="bar"><MetricPicker task={task} metric={mk} setMetric={setMk}/><span className="mut">{low(mk)?'Lower':'Higher'} is better</span></div><Load s={table}>{rows=>{
-    const d=[...new Set(rows.map(r=>r.model))].map(name=>{const row={name:pretty(name),model:name};for(const q of rows.filter(r=>r.model===name&&String(r.status||'ok')==='ok')){const k=String(q.config).toLowerCase();if(k==='baseline'||k==='tuned')row[k]=q['val_'+mk]}row.change=finite(row.baseline)&&finite(row.tuned)?(low(mk)?row.baseline-row.tuned:row.tuned-row.baseline):null;return row})
-    return <><ResponsiveContainer width="100%" height={320}><BarChart data={d} layout="vertical" margin={{left:8,right:25}}><CartesianGrid strokeDasharray="3 3" horizontal={false}/><XAxis type="number" tickFormatter={v=>Number(v).toFixed(low(mk)?1:2)}/><YAxis type="category" width={140} dataKey="name" tick={{fontSize:12}}/><Tooltip formatter={fmt}/><Legend/><Bar dataKey="baseline" name="Baseline" fill={C[1]} radius={[0,5,5,0]} maxBarSize={22}/><Bar dataKey="tuned" name="Tuned" fill={C[0]} radius={[0,5,5,0]} maxBarSize={22}/></BarChart></ResponsiveContainer><div className="delta-grid">{d.map(r=><div key={r.model} className="mini"><span>{r.name}</span><b className={r.change==null?'mut':r.change>=0?'positive':'negative'}>{r.change==null?'Not available':(r.change>=0?'+':'')+r.change.toFixed(5)}</b><small>Improvement in {mark(mk)}</small></div>)}</div><details><summary>Source results and exact scores</summary><DataTable rows={rows}/></details></>
-  }}</Load></Card>
+export function Compare({ task, embedded = false }) {
+  const results = useGet('/results')
+  const [mk, setMk] = useState(metrics(task)[0])
+
+  return (
+    <Card t="Baseline vs tuned · validation">
+      <div className="bar">
+        <MetricPicker
+          task={task}
+          metric={mk}
+          setMetric={setMk}
+        />
+
+        <span className="mut">
+          {low(mk) ? 'Lower' : 'Higher'} is better
+        </span>
+      </div>
+
+      <Load s={results}>
+        {data => {
+          const models = data.models.filter(
+            m => m.task === task
+          )
+
+          const d = models.map(m => {
+            const metric = 'val_' + mk
+
+            const baselineRows = m.baseline.filter(
+              r => finite(r.data[metric])
+            )
+
+            const tunedRows = m.tuned.filter(
+              r => finite(r.data[metric])
+            )
+
+            // Prefer baseline and tuned results
+            // from the same comparison experiment.
+            const pairedBaseline = baselineRows.find(
+              b => tunedRows.some(
+                t => t.source === b.source
+              )
+            )
+
+            const baseline =
+              pairedBaseline || baselineRows[0]
+
+            const tuned =
+              tunedRows.find(
+                t => t.source === baseline?.source
+              ) || tunedRows[0]
+
+            const b = baseline?.data[metric] ?? null
+            const t = tuned?.data[metric] ?? null
+
+            const comparable =
+              baseline &&
+              tuned &&
+              baseline.source === tuned.source
+
+            const change =
+              finite(b) && finite(t) && comparable
+                ? low(mk) ? b - t : t - b
+                : null
+
+            return {
+              name: pretty(m.key),
+              model: m.key,
+              baseline: b,
+              tuned: t,
+              change,
+              baseline_source:
+                baseline?.source || 'N/A',
+              tuned_source:
+                tuned?.source || 'N/A'
+            }
+          })
+
+          return (
+            <>
+              <ResponsiveContainer
+                width="100%"
+                height={Math.max(320, d.length * 60)}
+              >
+                <BarChart
+                  data={d}
+                  layout="vertical"
+                  margin={{ left: 8, right: 25 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    horizontal={false}
+                  />
+
+                  <XAxis type="number" />
+
+                  <YAxis
+                    type="category"
+                    width={165}
+                    dataKey="name"
+                    tick={{ fontSize: 12 }}
+                  />
+
+                  <Tooltip formatter={fmt} />
+                  <Legend />
+
+                  <Bar
+                    dataKey="baseline"
+                    name="Baseline"
+                    fill={C[1]}
+                    maxBarSize={22}
+                    radius={[0, 5, 5, 0]}
+                  />
+
+                  <Bar
+                    dataKey="tuned"
+                    name="Tuned"
+                    fill={C[0]}
+                    maxBarSize={22}
+                    radius={[0, 5, 5, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+
+              <div className="delta-grid">
+                {d.map(r => (
+                  <div key={r.model} className="mini">
+                    <span>{r.name}</span>
+
+                    <small>
+                      Baseline: {r.baseline ?? 'N/A'}
+                    </small>
+
+                    <small>
+                      Tuned: {r.tuned ?? 'N/A'}
+                    </small>
+
+                    <b
+                      className={
+                        r.change == null
+                          ? 'mut'
+                          : r.change >= 0
+                            ? 'positive'
+                            : 'negative'
+                      }
+                    >
+                      {r.change == null
+                        ? 'N/A'
+                        : (r.change >= 0 ? '+' : '') +
+                          r.change.toFixed(5)}
+                    </b>
+
+                    <small>
+                      Improvement in {mark(mk)}
+                    </small>
+                  </div>
+                ))}
+              </div>
+
+              <p className="cap">
+                Missing scores are shown as N/A.
+                Improvement is calculated only for
+                results from the same comparison source.
+              </p>
+
+              <details>
+                <summary>
+                  Source results and exact scores
+                </summary>
+
+                <DataTable rows={d} />
+              </details>
+            </>
+          )
+        }}
+      </Load>
+    </Card>
+  )
 }
 export function Confusion({file,title='Confusion matrix'}){
   const s=useGet('/tables/'+file),[pct,setPct]=useState(false)
