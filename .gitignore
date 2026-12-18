@@ -10,3 +10,5 @@ artifacts/*
 data/H2.csv
 outputs/tables/*_quick*
 outputs/figures/*_quick*
+frontend/node_modules/
+frontend/dist/
