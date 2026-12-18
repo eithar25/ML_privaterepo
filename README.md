@@ -6,7 +6,7 @@ final evaluation, saved inference pipelines and a web application (FastAPI + Rea
 
 | | |
 |---|---|
-| GitHub repository | https://github.com/eithar25/ML_privaterepo |
+| GitHub repository | https://github.com/Gannah-2007/City-Hotel-Booking-Demand-ML-Project.git |
 | Submitted commit SHA | `TODO: run git rev-parse HEAD after the final push` |
 | Milestone | 2 (complete end-to-end project) |
 
