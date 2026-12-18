@@ -16,10 +16,12 @@ PAIRS = {
         "svm":                 ("classification_svm*_baseline", "classification_svm*_tuned"),
     },
     "regression": {
-        "xgboost_regressor": ("regression_xgboost_regressor_baseline", "regression_xgboost_regressor_tuned"),
-        "catboost":          ("regression_catboost_baseline", "models/catboost_regression_best"),
-        "decision_tree":     ("regression_decision_tree_baseline", "regression_decision_tree_tuned"),
-        "svr":               ("regression_svr*_baseline", "regression_svr*_tuned"),
+        # the three best by validation MAE: mlp 13.342, elastic_net 14.021, huber 14.088
+        # plus random_forest (val 14.770), the model the project's CV rule picks in chosen.json
+        "mlp":           ("regression_mlp_baseline", "regression_mlp_tuned"),
+        "elastic_net":   ("regression_elastic_net_baseline", "regression_elastic_net_tuned"),
+        "huber":         ("regression_huber_baseline", "regression_huber_tuned"),
+        "random_forest": ("regression_random_forest_baseline", "regression_random_forest_tuned"),
     },
 }
 

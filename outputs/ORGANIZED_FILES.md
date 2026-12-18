@@ -165,6 +165,7 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 ## tables/models/classification
 
 - `baseline_classification_results.csv` - python main.py train
+- `baseline_vs_tuned_classification.csv` - python main.py train
 - `confusion_matrix_val_decision_tree.csv` - python main.py train
 - `confusion_matrix_val_dummy_prior.csv` - python main.py train
 - `confusion_matrix_val_gaussian_nb.csv` - python main.py train
@@ -184,12 +185,13 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 
 ## tables/models/regression
 
-- `baseline_regression_mae_chosen.json` - python main.py compare
-- `baseline_regression_mae_comparison.csv` - python main.py compare
-- `baseline_regression_mae_trials.csv` - python main.py compare
 - `baseline_regression_results.csv` - python main.py train
+- `baseline_vs_tuned_regression.csv` - python main.py train
 - `catboost_regression_best_full.json` - python main.py tune
 - `catboost_regression_trials_full.csv` - python main.py tune
+- `regression_mae_chosen.json` - python main.py compare
+- `regression_mae_comparison.csv` - python main.py compare
+- `regression_mae_trials.csv` - python main.py compare
 - `svm_kernel_comparison_regression.csv` - python main.py tune
 - `tuning_svm_regression_best.json` - python main.py tune
 - `tuning_svm_regression_trials.csv` - python main.py tune

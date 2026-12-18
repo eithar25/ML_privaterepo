@@ -297,6 +297,27 @@ tuning:
           gamma: [ 0.0003, 0.001, 0.003 ]
           epsilon: [ 0.05, 0.2 ]
 
+  # ---- MLP classifier (task B, IsCanceled). Read by src/tuning/mlp_tuning.py.
+  mlp:
+    metric: roc_auc                 # objective of the Optuna search: roc_auc | average_precision (PR-AUC)
+    study_db: outputs/optuna_mlp_roc_auc_v2.db   # new file: the search space below is wider than the first run
+    n_trials: 150                   # a re-run with a larger number continues the same study
+    max_iter: 300                   # MLPClassifier epochs; early_stopping / n_iter_no_change are searched
+    n_seeds_final: 3                # the final model averages this many seeds (seed variance removed)
+    sampler_startup_trials: 25      # TPE random warm-up before it starts guiding the search
+    pruner_startup_trials: 10       # MedianPruner does not prune before this many finished trials
+    space:
+      n_layers: [1, 4]              # hidden layers
+      first_units: [16, 1024]       # width of the first layer (log scale)
+      shrink: [1.0, 0.75, 0.5]      # width multiplier per extra layer
+      activation: [relu, tanh, logistic]
+      alpha: [1.0e-7, 1.0e-1]       # L2 penalty (log scale)
+      learning_rate_init: [1.0e-5, 1.0e-1]   # Adam step size (log scale)
+      batch_size: [64, 128, 256, 512]
+      early_stopping: [false, true]
+      n_iter_no_change: [5, 10, 20]
+
+
 dimred:
       k_grid: [5, 10, 15, 20, 26, 35, 50, 75, 100]
       #If the score stops improving after the 95% point, the missing 5% did not matter. If it keeps improving, some of the missing 5% was useful.

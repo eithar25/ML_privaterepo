@@ -25,3 +25,7 @@ CATALOG.update(_SVM_CATALOG)
 # Decision Tree baseline (own module: src/classification/decision_tree.py)
 from src.classification.decision_tree import CATALOG as _DT_CATALOG   # noqa: E402
 CATALOG.update(_DT_CATALOG)   #NEW
+
+# MLP baseline (own module: src/classification/mlp.py)
+from src.classification.mlp import CATALOG as _MLP_CATALOG   # noqa: E402
+CATALOG.update(_MLP_CATALOG)

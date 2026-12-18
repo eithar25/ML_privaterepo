@@ -94,9 +94,9 @@ python main.py compare --cleanup-old                    # list what the old nonl
 
 | output | content |
 |---|---|
-| `outputs/tables/baseline_regression_<metric>_comparison.csv` | one row per model and row (benchmark / untuned / tuned), with per-fold MAE, RMSE and R2 |
-| `outputs/tables/baseline_regression_<metric>_trials.csv` | every Optuna trial with its parameters and scores |
-| `outputs/tables/baseline_regression_<metric>_chosen.json` | the pick, the comparison against OLS, the protocol and the seed |
+| `outputs/tables/regression_<metric>_comparison.csv` | one row per model and row (benchmark / untuned / tuned), with per-fold MAE, RMSE and R2 |
+| `outputs/tables/regression_<metric>_trials.csv` | every Optuna trial with its parameters and scores |
+| `outputs/tables/regression_<metric>_chosen.json` | the pick, the comparison against OLS, the protocol and the seed |
 | `outputs/tables/validation_by_month_regression_<metric>.csv` | validation MAE, RMSE and R2 per calendar month |
 | `outputs/optuna_adr_<metric>.db` | resumable Optuna storage, one file per metric |
 

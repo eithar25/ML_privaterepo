@@ -56,8 +56,8 @@
       "winner": "tuned"
     },
     "knn": {
-      "untuned": 21.7151,
-      "tuned": 20.7854,
+      "untuned": 21.7124,
+      "tuned": 20.7843,
       "winner": "tuned"
     },
     "mlp": {

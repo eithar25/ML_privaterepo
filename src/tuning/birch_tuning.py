@@ -1,5 +1,6 @@
 from itertools import product
 import joblib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.cluster import Birch
@@ -88,5 +89,29 @@ def tune_birch(ctx, cfg):
 
     print(f"Best Silhouette Score: {best_score:.4f}")
     print(f"Best Davies-Bouldin Index: {best_db_score:.4f}")
+
+    # --- 2-D PCA view of the TUNED clusters, same recipe as the baseline figure ---
+    from sklearn.decomposition import PCA
+
+    tuned_labels = best_model.labels_
+    pca = PCA(n_components=2, random_state=seed).fit(X)
+    Z = pca.transform(X[sample_indices])
+    labels_2d = tuned_labels[sample_indices]
+
+    figures_dir = output_dir / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+    sc = ax.scatter(Z[:, 0], Z[:, 1], c=labels_2d, cmap="tab10", s=5, alpha=.6)
+    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%} variance)")
+    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%} variance)")
+    ax.set_title(f"BIRCH tuned (threshold={best_params['threshold']}, "
+                 f"bf={best_params['branching_factor']}, "
+                 f"k={len(np.unique(labels_2d))}) in PCA space "
+                 f"({len(sample_indices):,}-row sample)", fontsize=10)
+    ax.legend(*sc.legend_elements(), title="cluster", loc="best", fontsize=7)
+    fig.tight_layout()
+    fig.savefig(figures_dir / "birch_pca_tuned.png", dpi=300)
+    plt.close(fig)
 
     return results_df, best_model

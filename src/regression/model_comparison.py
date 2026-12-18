@@ -81,9 +81,9 @@ THE ARRIVAL YEAR - THE ONE INPUT THE PROJECT DOES NOT SHARE
   overwritten by an 18-input run.
 
 WHERE THE RESULTS GO (the project's own output layout)
-  outputs/tables/baseline_regression_<metric>_comparison.csv     one row per model and row (untuned/tuned/benchmark)
-  outputs/tables/baseline_regression_<metric>_trials.csv         every Optuna trial
-  outputs/tables/baseline_regression_<metric>_chosen.json        the pick, the benchmark gap, the protocol
+  outputs/tables/regression_<metric>_comparison.csv     one row per model and row (untuned/tuned/benchmark)
+  outputs/tables/regression_<metric>_trials.csv         every Optuna trial
+  outputs/tables/regression_<metric>_chosen.json        the pick, the benchmark gap, the protocol
   outputs/tables/validation_by_month_regression_<metric>.csv     validation MAE/RMSE/R2 per month
   outputs/optuna_adr_<metric>.db                                 resumable Optuna storage (one file per metric)
   `python organize_outputs.py` then files the tables under outputs/tables/models/regression and
@@ -108,6 +108,7 @@ import shutil
 import time
 import warnings
 
+import joblib
 import numpy as np
 import pandas as pd
 
@@ -121,7 +122,7 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.common import ROOT, save_table, set_seed
+from src.common import ROOT, artifacts_dir, save_table, set_seed
 from src.data.splitting import cv_splitter
 from src.evaluation.metrics import regression_metrics
 from src.features.builders import assert_no_forbidden, feature_lists
@@ -382,12 +383,21 @@ def _cv_metrics(num, cat, cfg, scale, estimator, X, y, cv):
     return maes, rmses, r2s
 
 
-def _val_report(num, cat, cfg, scale, estimator, Xtr, ytr, Xva, yva):
-    """Refit on the whole training period, then score the validation window. Reporting only."""
+def _val_report(num, cat, cfg, scale, estimator, Xtr, ytr, Xva, yva, save_as=None):
+    """Refit on the whole training period, then score the validation window. Reporting only.
+
+    With `save_as`, the fitted pipeline (preprocessing + model) is also written to artifacts/ so inference can
+    load it instead of retraining. The artifact is the one refit on the whole training period, which is the model
+    the validation numbers in the table describe.
+    """
     t0 = time.perf_counter()
     pipe = _make_pipe(num, cat, cfg, scale, estimator)
     pipe.fit(Xtr, ytr)
     fit_time = time.perf_counter() - t0
+    if save_as:
+        path = artifacts_dir(cfg) / f"regression_{save_as}.joblib"
+        joblib.dump(pipe, path)
+        print(f"    saved artifact: {path.name}")
     pred = pipe.predict(Xva)
     return regression_metrics(yva.to_numpy(), pred), pred, fit_time
 
@@ -594,7 +604,7 @@ def cleanup_legacy(root, apply):
     print()
     print(f"  {len(found)} file(s) moved to (nothing was deleted): {backup}")
     print("  to undo, copy them back into the project folder.")
-    print("  the new outputs (baseline_regression_mae_* / baseline_regression_r2_*) were not touched.")
+    print("  the new outputs (regression_mae_* / regression_r2_*) were not touched.")
     return 0
 
 
@@ -622,24 +632,6 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
     print("ADR REGRESSION - eligible models, untuned vs Optuna-tuned, ranked on the training folds only")
     print("=" * 108)
     print(f"selection metric : {score_label}  ({score_meaning})")
-    print(f"optuna objective : {direction} the {score_label} of a "
-          f"{cfg['split']['cv_folds']}-fold chronological CV inside the training period")
-    print(f"optuna storage   : outputs/optuna_adr_{metric}.db  (one file per metric: no trial is reused "
-          "under another objective)")
-    print()
-    print("ELIGIBILITY")
-    for name, who in TEAM_TAKEN:
-        print(f"  taken     {name:34s} {who}")
-    for name, spec in CANDIDATES.items():
-        print(f"  eligible  {name:34s} {spec['family']}")
-        if spec.get("owner"):
-            print(f"            {'':34s} {spec['owner']}")
-    for name, spec in OPTIONAL.items():
-        print(f"  opt-in    {name:34s} {spec['family']}")
-        print(f"            {'':34s} {spec['conflict']}")
-    for name, spec in BENCHMARKS.items():
-        print(f"  benchmark {name:34s} {spec['family']}")
-    print()
 
     sp = ctx.splits[TASK]
     num, cat, src_note = feature_columns(cfg, with_year=with_year)
@@ -651,25 +643,16 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
     inputs_tag = f"{len(cols)} ({'with' if YEAR_COLUMN in num else 'no'} arrival year)"
     year_key = "year" if YEAR_COLUMN in num else "noyear"
     suffix = "" if YEAR_COLUMN in num else "_no_year"     # a --no-year run never overwrites the 19-input tables
-    out = f"baseline_regression_{metric}{suffix}"
+    out = f"regression_{metric}{suffix}"
     if fast:
         # a smoke test must never replace a real row: every file it writes carries a _fast suffix
         out = f"{out}_fast"
         suffix = f"{suffix}_fast"
 
-    print(f"project root      : {ROOT}")
-    print(f"input columns     : {len(cols)}  (numeric {len(num)}, categorical {len(cat)})  from {src_note}")
-    print(f"arrival year      : {'INCLUDED (' + YEAR_COLUMN + ')' if YEAR_COLUMN in num else 'not used (--no-year)'}"
-          "   (every row here uses the same input list; the add-on gives the year to OLS only)")
-    print(f"train rows        : {len(Xtr):,}  (arrivals before {cfg['split']['val_start']})")
-    print(f"validation rows   : {len(Xva):,}  (REPORTING ONLY - never used to choose a model or a trial)")
-    print(f"test rows         : {len(sp._test):,}  LOCKED - this command never reads them")
-    print(f"CV                : {cv.get_n_splits()}-fold chronological expanding window inside train")
-    print(f"optuna seed       : {seed}")
-    print(f"old script files  : {len(legacy_files(ROOT))} still in the project (--cleanup-old lists them)")
+    print(f"inputs {len(cols)} | train {len(Xtr):,} | validation {len(Xva):,} | test {len(sp._test):,} (locked)"
+          f" | {cv.get_n_splits()}-fold CV | seed {seed}")
     if fast:
-        print("MODE              : --fast (1 trial per model) - a smoke test, NOT a result to quote")
-        print("                    every file it writes carries a _fast suffix, so no result table is touched")
+        print("--fast: 1 trial per model, smoke test only (every file gets a _fast suffix)")
     print()
 
     results, trials_log, predictions = [], [], {}
@@ -685,7 +668,7 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
         maes, rmses, r2s = _cv_metrics(num, cat, cfg, spec["scale"], spec["build"](dict(common), seed),
                                        Xtr, ytr, cv)
         m, pred, fit_time = _val_report(num, cat, cfg, spec["scale"], spec["build"](dict(common), seed),
-                                        Xtr, ytr, Xva, yva)
+                                        Xtr, ytr, Xva, yva, save_as=f"{name}_benchmark")
         row = _row(name, "benchmark", maes, rmses, r2s, metric, family=spec["family"], note=spec["note"])
         row.update({f"val_{k}": v for k, v in m.items()})
         row["fit_time_s"] = fit_time
@@ -708,27 +691,15 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
         n_trials = spec["trials"] if trials < 0 else trials
         if fast:
             n_trials = 1
-        print("-" * 108)
-        print(f"CANDIDATE {name}   ({spec['family']})   [{kind}]")
-        if spec.get("owner"):
-            print(f"  owner       : {spec['owner']}")
-        print(f"  distinct from the team's models because it {spec['why']}")
-        if spec.get("conflict"):
-            print(f"  FAMILY NOTE : {spec['conflict']}")
-        print(f"  untuned row : {spec['untuned_note']}")
-        print(f"  search space: {json.dumps(_probe_space(spec['space']), default=str)}")
-        if name == "random_forest":
-            print(f"  trees       : {rf_trees} per forest, fixed for the untuned and the tuned row")
-        print(f"  trial budget: {n_trials} Optuna trial{'s' if n_trials != 1 else ''}"
-              f" x {cv.get_n_splits()} chronological folds inside train")
-        print("-" * 108)
+        print(f"CANDIDATE {name}   ({spec['family']})   [{kind}]   {n_trials} trial(s)")
 
         # untuned row: the same estimator, the tuned settings left at their defaults
         untuned_params = dict(spec["untuned"])
         maes, rmses, r2s = _cv_metrics(num, cat, cfg, spec["scale"],
                                        spec["build"]({**common, **untuned_params}, seed), Xtr, ytr, cv)
         m, pred, fit_time = _val_report(num, cat, cfg, spec["scale"],
-                                        spec["build"]({**common, **untuned_params}, seed), Xtr, ytr, Xva, yva)
+                                        spec["build"]({**common, **untuned_params}, seed), Xtr, ytr, Xva, yva,
+                                        save_as=f"{name}_baseline")
         row_u = _row(name, "untuned", maes, rmses, r2s, metric, params=untuned_params,
                      family=spec["family"], why=spec["why"],
                      note=spec["untuned_note"] + (f"; {rf_trees} trees" if name == "random_forest" else ""))
@@ -748,8 +719,6 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
             trial.set_user_attr("cv_MAE_fold", [round(float(x), 4) for x in t_maes])
             trial.set_user_attr("cv_RMSE_fold", [round(float(x), 4) for x in t_rmses])
             trial.set_user_attr("cv_R2_fold", [round(float(x), 4) for x in t_r2s])
-            print(f"    trial {trial.number:2d}  cv R2 {np.mean(t_r2s):7.4f}  cv MAE {np.mean(t_maes):7.3f}  "
-                  f"cv RMSE {np.mean(t_rmses):7.3f}  {params}", flush=True)
             return float(np.mean(t_maes)) if metric == "mae" else float(np.mean(t_r2s))
 
         study_key = f"{metric}::{name}::{year_key}" + (f"::trees{rf_trees}" if name == "random_forest" else "")
@@ -757,13 +726,7 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
             study_key += "::fast"        # a smoke test never adds a trial to the real study
         study = _make_study(study_key, cfg, metric, direction, seed, fresh)
         stored = len(study.trials)
-        if stored:
-            print(f"  resuming a stored study: {stored} trial(s) already in "
-                  f"outputs/optuna_adr_{metric}.db")
         to_run = n_trials if fresh else max(0, n_trials - stored)
-        if to_run != n_trials:
-            print(f"  trial budget {n_trials} per model: {to_run} new trial(s) to run, "
-                  f"{stored} stored trial(s) reused (--fresh starts from zero)")
         t0 = time.perf_counter()
         if to_run:
             study.optimize(objective, n_trials=to_run)
@@ -782,7 +745,8 @@ def run_comparison(cfg, ctx, metric="mae", models=None, trials=-1, fast=False, w
         best = study.best_trial
         params = dict(best.params)
         m, pred, fit_time = _val_report(num, cat, cfg, spec["scale"],
-                                        spec["build"]({**common, **params}, seed), Xtr, ytr, Xva, yva)
+                                        spec["build"]({**common, **params}, seed), Xtr, ytr, Xva, yva,
+                                        save_as=f"{name}_tuned")
         row_t = _row(name, "tuned", best.user_attrs["cv_MAE_fold"],
                      best.user_attrs["cv_RMSE_fold"], best.user_attrs["cv_R2_fold"], metric,
                      params=params, family=spec["family"], why=spec["why"],

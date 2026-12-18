@@ -96,6 +96,24 @@ def run_birch(ctx, cfg):
     plt.savefig(figures_dir / "birch_cluster_sizes.png", dpi=300)
     plt.close()
 
+    # --- 2-D PCA view of the clusters (a 2-D visualisation of cluster structure is required) ---
+    from sklearn.decomposition import PCA
+
+    pca = PCA(n_components=2, random_state=seed).fit(X)
+    Z = pca.transform(X[sample_indices])
+    labels_2d = labels[sample_indices]
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+    sc = ax.scatter(Z[:, 0], Z[:, 1], c=labels_2d, cmap="tab10", s=5, alpha=.6)
+    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%} variance)")
+    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%} variance)")
+    ax.set_title(f"BIRCH baseline (k={len(np.unique(labels_2d))}) in PCA space "
+                 f"({len(sample_indices):,}-row sample)")
+    ax.legend(*sc.legend_elements(), title="cluster", loc="best", fontsize=7)
+    fig.tight_layout()
+    fig.savefig(figures_dir / "birch_pca_baseline.png", dpi=300)
+    plt.close(fig)
+
     joblib.dump(
         {
             "model": model,
