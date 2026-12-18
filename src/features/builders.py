@@ -61,7 +61,8 @@ def assert_no_forbidden(cfg, task, columns, allow_unverified=False):
     replaced = {c for c, r in reg.items() if r.get(task) == "replaced"}
     if allow_unverified:
         banned = {c for c in banned if reg[c].get("evidence") != "unverified"}
-    graph = cfg["derived_features"]
+    from src.data.loader import SOURCE_COLUMNS
+    graph = {**cfg["derived_features"], "is_duplicate": SOURCE_COLUMNS}
     #graph is the derived-feature map (derived_features), which says what each derived column was built from.
     bad = []
     for col in columns:

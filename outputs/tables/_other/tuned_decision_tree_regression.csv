@@ -1,2 +1,2 @@
 task,model,config,best_params,cv_scoring,cv_score,tree_depth,tree_leaves,n_trials,n_pruned,val_MAE,val_MSE,val_RMSE,val_R2
-regression,decision_tree,tuned (Optuna),"{'max_depth': 22, 'min_samples_leaf': 15, 'min_samples_split': 3, 'ccp_alpha': 0.894423165514279, 'criterion': 'squared_error', 'max_features': 0.5}",mean_absolute_error,19.50770364061718,20,109,60,0,16.656295888938672,548.8041003873332,23.42656825886654,0.6075187331680224
+regression,decision_tree,tuned (Optuna),"{'max_depth': 16, 'min_samples_leaf': 2, 'min_samples_split': 6, 'ccp_alpha': 0.8140303422187951, 'criterion': 'squared_error', 'max_features': 0.5}",mean_absolute_error,19.733834317615013,16,131,60,0,16.000661436918964,527.4982336055194,22.96732970124127,0.6227557796470444
