@@ -103,6 +103,18 @@ export function Compare({ task, embedded = false }) {
             }
           })
 
+          // Top 3 by the selected metric (best of baseline / tuned score)
+          const top3 = d
+            .map(r => {
+              const c = [r.baseline, r.tuned].filter(finite)
+              if (!c.length) return null
+              const best = low(mk) ? Math.min(...c) : Math.max(...c)
+              return { ...r, best, from: r.tuned === best ? 'Tuned' : 'Baseline' }
+            })
+            .filter(Boolean)
+            .sort((a, b) => low(mk) ? a.best - b.best : b.best - a.best)
+            .slice(0, 3)
+
           return (
             <>
               <ResponsiveContainer
@@ -189,6 +201,27 @@ export function Compare({ task, embedded = false }) {
                 Improvement is calculated only for
                 results from the same comparison source.
               </p>
+
+              {top3.length > 0 && (
+                <div className="top3">
+                  <h4>Top {top3.length} models · {mark(mk)}</h4>
+                  <div className="podium">
+                    {[1, 0, 2].filter(i => top3[i]).map(i => {
+                      const r = top3[i]
+                      return (
+                        <div key={r.model} className={'podium-col rank' + (i + 1)}>
+                          <div className="podium-info">
+                            <b>{r.name}</b>
+                            <strong>{display(r.best)}</strong>
+                            <small>{r.from}</small>
+                          </div>
+                          <div className="podium-step"><span>{i + 1}</span></div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
 
               <details>
                 <summary>
