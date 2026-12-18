@@ -33,6 +33,7 @@ from src.clustering.kmeans_baseline import run_kmeans
 from src.common import ROOT, load_config, set_seed
 from src.context import build_context
 from src.eda.analysis import run_eda
+from src.evaluation.final_test import run_final_test
 from src.evaluation.runner import run_supervised
 from src.leakage.audit import run_audit
 from src.regression.models import CATALOG as REG
@@ -275,6 +276,12 @@ def cmd_report(ctx, cfg, args):
     from src.evaluation.report import build_report
     print("written:", build_report())
 
+def cmd_evaluate(ctx, cfg, args):
+    if not args.confirm_final:
+        raise SystemExit("evaluate reads the locked test set ONCE. Freeze every preprocessing and tuning decision, "
+                         "then re-run with --confirm-final.")
+    for task in (["regression", "classification"] if args.task == "all" else [args.task]):
+        run_final_test(ctx, cfg, task, force=args.force)
 
 def build_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -319,6 +326,10 @@ def build_parser():
                     help="list the files the OLD nonlinear comparison left (add --apply to move them out)")
     cp.add_argument("--apply", action="store_true",
                     help="with --cleanup-old: move those files to a backup folder next to the project")
+    ev = sub.add_parser("evaluate", help="final test-set evaluation + selection of the deployed models")
+    ev.add_argument("--task", default="all", choices=["all", "regression", "classification"])
+    ev.add_argument("--confirm-final", action="store_true", help="required: the test set is read once")
+    ev.add_argument("--force", action="store_true", help="overwrite an existing final_test_results file")
     d = sub.add_parser("dimred")
     d.add_argument("--task", default="all", choices=["all", "regression", "classification"])
     d.add_argument("--quick", action="store_true", help="4,000 rows, 3 candidate k, one model: a smoke test")
@@ -337,7 +348,7 @@ def main(argv=None):
     ctx = build_context(cfg)
     {"verify": cmd_verify, "analyze": cmd_analyze, "audit": cmd_audit, "investigate": cmd_investigate,
      "evidence": cmd_evidence, "evidence-figures": cmd_evidence_figures, "train": cmd_train,
-     "tune": cmd_tune, "compare": cmd_compare, "dimred": cmd_dimred, "cluster": cmd_cluster,
+     "tune": cmd_tune, "compare": cmd_compare, "evaluate": cmd_evaluate, "dimred": cmd_dimred, "cluster": cmd_cluster,
      "ablate": cmd_ablate,
      "seasonal": cmd_seasonal, "milestone1": cmd_milestone1, "report": cmd_report}[args.command](ctx, cfg, args)
     try:  # keep outputs/tables/<group>/ (what the app reads) in sync after every command
