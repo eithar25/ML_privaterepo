@@ -1,5 +1,5 @@
 """HotelMind API. Run from the project root:  uvicorn api.main:app --reload --port 8000"""
-import os, sys
+import json, os, sys
 from functools import lru_cache
 from pathlib import Path
 import joblib, numpy as np, pandas as pd
@@ -14,8 +14,13 @@ ROOT = Path(os.getenv("PROJECT_ROOT", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))  # lets the API import your own src/ package
 ART, TAB, FIG, RAW = ROOT / "artifacts", ROOT / "outputs/tables", ROOT / "outputs/figures", ROOT / "data/H2.csv"
 TARGET = {"regression": "ADR", "classification": "IsCanceled"}
-BEST = {}  # optional override, e.g. {"regression": "reg_hgb"}
+BEST = {}  # optional manual override, e.g. {"regression": "reg_hgb"}
+SEL = TAB / "models/selected_models.json"  # written by `python main.py evaluate`: the model chosen on validation, and why
 
+
+def selected(t):
+    try: return json.loads(SEL.read_text())[t]["model"]
+    except Exception: return None
 
 DEFAULTS = {"IsCanceled": 0, "LeadTime": 60, "ArrivalDateYear": 2017, "ArrivalDateMonth": "July", "ArrivalDateWeekNumber": 27, "ArrivalDateDayOfMonth": 15,
             "StaysInWeekendNights": 1, "StaysInWeekNights": 2, "Adults": 2, "Children": 0, "Babies": 0, "Meal": "BB", "Country": "PRT", "MarketSegment": "Online TA",
@@ -61,7 +66,7 @@ def models():
            if task_of(p.stem) in ("regression", "classification") and not any(k in p.stem for k in ("_pca", "_lda", "_original"))]
     for t in {m["task"] for m in out}:
         ids = [m["id"] for m in out if m["task"] == t]
-        b = BEST.get(t) or max(ids, key=lambda i: (any(k in i for k in ("best", "tuned")), _score(i, t)))  # tuned beats baseline, then best validation score
+        b = BEST.get(t) or selected(t) or max(ids, key=lambda i: _score(i, t))  # the evaluate command's choice; else best baseline validation score
         for m in out:
             if m["task"] == t: m["best"] = m["id"] == b
     return out
@@ -108,6 +113,10 @@ def insight(mid: str):
             top.append(dict(feature=str(names[i]) if names is not None and len(names) == len(imp) else f"f{i}", value=float(imp[i])))
     return dict(steps=flat(p), estimator=type(est).__name__, params=short(est), importances=top)
 
+@app.get("/api/selected")
+def selected_info():
+    try: return json.loads(SEL.read_text())
+    except Exception: return {}
 
 @app.get("/api/tables")
 def tables(): return sorted(p.relative_to(TAB).as_posix() for p in TAB.rglob("*.csv"))
