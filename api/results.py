@@ -45,14 +45,41 @@ def model_key(name, task):
     return name
 
 
+
 def task_for(path):
     n = path.stem.lower()
-    if "classification" in n or "classification" in path.parts or n.startswith("logistic_regression"):
-        return "classification"
-    if "regression" in n or "regression" in path.parts or n in ("xgboost_tuned_results", "xgboost_tuning_trials"):
+    parts = [p.lower() for p in path.parts]
+
+    # Identify XGBoost regression outputs explicitly
+    if n.startswith((
+        "xgboost_regressor",
+        "xgboost_tuned_results",
+        "xgboost_tuning_trials"
+    )):
         return "regression"
-    if "clustering" in n or "clustering" in path.parts or n.startswith(("agglomerative", "birch", "gmm", "kmeans")):
+
+    # Logistic Regression is a classifier
+    if n.startswith("logistic_regression"):
+        return "classification"
+
+    # Identify task from filename first
+    if "classification" in n:
+        return "classification"
+
+    if "regression" in n:
+        return "regression"
+
+    if "clustering" in n:
         return "clustering"
+
+    if n.startswith(("agglomerative", "birch", "gmm", "kmeans")):
+        return "clustering"
+
+    # Use folder name only as a fallback
+    for task in ("classification", "regression", "clustering"):
+        if task in parts:
+            return task
+
     return None
 
 
