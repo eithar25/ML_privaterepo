@@ -66,3 +66,17 @@ table{font-size:12.5px}th{font-size:11px;letter-spacing:.025em;background:#f2eee
 .dash-main .rate-hero,.dash-main .risk-card{min-height:365px}
 .dash-main .split-card{min-height:220px}
 .scroll table th{min-width:95px}.scroll table .number-cell{white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}.scroll table td{min-width:95px;word-break:normal}.scroll table th button{word-break:normal;overflow-wrap:anywhere}.scroll table th:first-child{min-width:110px}
+
+/* Top 3 podium */
+.top3{margin:18px 0}.top3 h4{margin:0 0 10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#3b4b3c}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;max-width:420px;margin:0 auto}
+.podium-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.podium-info{display:flex;flex-direction:column;gap:1px;padding:0 4px 8px}
+.podium-info b{font:500 13px Georgia,serif;color:#234535;overflow-wrap:anywhere}
+.podium-info strong{font:500 20px Georgia,serif;color:#244936}
+.podium-info small{font-size:10px;color:#77796b}
+.podium-step{display:grid;place-items:center;border-radius:10px 10px 0 0;color:#fff;font:600 22px Georgia,serif;border:1px solid #e5decc;border-bottom:0}
+.podium-step span{opacity:.95}
+.podium-col.rank1 .podium-step{height:90px;background:linear-gradient(180deg,#c9a23f,#b8902f)}
+.podium-col.rank2 .podium-step{height:64px;background:linear-gradient(180deg,#9aa3a9,#8a949b)}
+.podium-col.rank3 .podium-step{height:44px;background:linear-gradient(180deg,#b97f58,#a9704a)}

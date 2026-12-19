@@ -198,7 +198,35 @@ def catalog(tab, artifacts):
                 e[variant].append(dict(source=source, data=row))
         except (ValueError, OSError, pd.errors.ParserError) as exc:
             errors.append(f"{source}: {exc}")
+        # Display GMM baseline and tuned results
+    for search in searches:
+        if search["task"] != "clustering" or search["model"] != "gmm":
+            continue
 
+        if Path(search["source"]).stem != "gmm_tuning_results":
+            continue
+
+        e = entry("clustering", "gmm")
+
+        for row in search["rows"]:
+            result = {
+                "source": search["source"],
+                "data": row
+            }
+
+            if (
+                not e["baseline"]
+                and row.get("n_components") == 2
+                and row.get("covariance_type") == "diag"
+            ):
+                e["baseline"].append(result)
+
+            if (
+                not e["tuned"]
+                and str(row.get("selected")).lower() == "true"
+            ):
+                e["tuned"].append(result)
+                
     for a in artifacts:
         if a.get("task") and not is_hidden(a["task"], a["id"]):
             entry(a["task"], a["id"])["artifacts"].append(a)
