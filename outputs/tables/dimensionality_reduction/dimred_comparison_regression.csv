@@ -1,0 +1,7 @@
+task,model,variant,n_components,columns_into_model,variance_explained,config,n_train_rows,n_features_in,cv_MAE_mean,cv_MAE_std,cv_RMSE_mean,cv_RMSE_std,cv_R2_mean,cv_R2_std,val_MAE,val_MSE,val_RMSE,val_R2,fit_time_s,cv_time_s,delta_val_MAE,delta_val_R2,fit_time_vs_original
+regression,linear_regression,original,-,152,,original features (standard preprocessing),32806,18,20.4072,5.1557,27.0774,4.9282,0.3988,0.1809,15.4779,466.9778,21.6097,0.666,0.921,1.1195,0.0,0.0,1.0
+regression,linear_regression,pca,40,40,0.9519,PCA(40) on scaled features,32806,18,22.2683,4.6582,30.3652,5.1218,0.2505,0.1813,19.6588,770.316,27.7546,0.4491,0.5139,1.2968,4.1809,-0.2169,0.558
+regression,linear_regression,pca,75,75,0.9891,PCA(75) on scaled features,32806,18,20.5976,5.4922,27.5548,5.5251,0.3765,0.203,15.3016,468.3703,21.6419,0.665,0.7651,1.5501,-0.1763,-0.001,0.8307
+regression,hist_gradient_boosting,original,-,152,,original features (standard preprocessing),32806,18,19.2411,5.5803,25.7902,5.4072,0.4532,0.1845,14.6975,424.4674,20.6026,0.6964,1.9609,4.9764,0.0,0.0,1.0
+regression,hist_gradient_boosting,pca,40,40,0.9519,PCA(40) on scaled features,32806,18,20.7956,5.0763,28.0229,5.2231,0.3616,0.1678,16.7209,557.2359,23.6058,0.6015,0.9672,3.3622,2.0234,-0.095,0.4932
+regression,hist_gradient_boosting,pca,75,75,0.9891,PCA(75) on scaled features,32806,18,20.0605,5.3554,26.8385,5.1118,0.4094,0.1812,14.8398,444.2607,21.0775,0.6823,1.1644,4.6205,0.1424,-0.0142,0.5938

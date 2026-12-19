@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from api.results import catalog, locate, records
+from api.results import catalog, is_hidden, locate, records
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, mean_absolute_error, mean_squared_error,
                              precision_score, r2_score, recall_score, roc_auc_score, roc_curve)
 
@@ -64,7 +64,9 @@ def _score(i, t):
 @app.get("/api/models")
 def models():
     out = [{"id": p.stem, "task": task_of(p.stem)} for p in sorted(ART.rglob("*.joblib"))
-           if task_of(p.stem) in ("regression", "classification") and not any(k in p.stem for k in ("_pca", "_lda", "_original"))]
+           if task_of(p.stem) in ("regression", "classification")
+           and not any(k in p.stem for k in ("_pca", "_lda", "_original", "_benchmark"))
+           and not is_hidden(task_of(p.stem), p.stem)]
     for t in {m["task"] for m in out}:
         ids = [m["id"] for m in out if m["task"] == t]
         b = BEST.get(t) or selected(t) or max(ids, key=lambda i: _score(i, t))  # the evaluate command's choice; else best baseline validation score
@@ -81,6 +83,7 @@ def load(mid):
 
 
 def short(o):
+    if not hasattr(o, "get_params"): return {}
     ok = lambda v: isinstance(v, (int, float, str, bool, type(None)))
     return {k: (str(v) if isinstance(v, float) and not np.isfinite(v) else v) for k, v in list(o.get_params(deep=False).items()) if ok(v)}
 
@@ -101,18 +104,151 @@ def flat(o, pre=""):
     return [dict(name=pre[:-3] or type(o).__name__, type=type(o).__name__, cols=[], params=dict(list(short(o).items())[:8]))]
 
 
+def _visual_payload(est, names):
+    etype = type(est).__name__
+    fname = lambda i: str(names[i]) if names is not None and i < len(names) else f"f{i}"
+    if hasattr(est, "coefs_") and hasattr(est, "intercepts_"):
+        layers = [int(est.coefs_[0].shape[0])] + [int(c.shape[1]) for c in est.coefs_]
+        # Sample up to 12 nodes per layer for crisp interactive rendering
+        cap = 12
+        sampled_idx = []
+        for sz in layers:
+            if sz <= cap:
+                sampled_idx.append(list(range(sz)))
+            else:
+                sampled_idx.append(np.linspace(0, sz - 1, cap, dtype=int).tolist())
+        nodes = []
+        for li, idxs in enumerate(sampled_idx):
+            for ni, orig_i in enumerate(idxs):
+                bias = float(est.intercepts_[li - 1][orig_i]) if li > 0 and orig_i < len(est.intercepts_[li - 1]) else 0.0
+                label = fname(orig_i) if li == 0 else (f"H{li}.{orig_i}" if li < len(layers) - 1 else "Output")
+                nodes.append(dict(layer=li, idx=ni, orig=int(orig_i), label=label, bias=round(bias, 4)))
+        edges = []
+        for li, wmat in enumerate(est.coefs_):
+            src_idxs, dst_idxs = sampled_idx[li], sampled_idx[li + 1]
+            max_w = float(np.max(np.abs(wmat[np.ix_(src_idxs, dst_idxs)]))) or 1.0
+            for si, s_orig in enumerate(src_idxs):
+                for di, d_orig in enumerate(dst_idxs):
+                    w = float(wmat[s_orig, d_orig])
+                    edges.append(dict(layer=li, src=si, dst=di, w=round(w, 4), norm=round(abs(w) / max_w, 3)))
+        return dict(
+            kind="mlp",
+            layers=layers,
+            activation=getattr(est, "activation", "relu"),
+            solver=getattr(est, "solver", "adam"),
+            alpha=float(getattr(est, "alpha", 0.0001)),
+            learning_rate_init=float(getattr(est, "learning_rate_init", 0.001)),
+            n_iter=int(getattr(est, "n_iter_", 0)),
+            loss=float(getattr(est, "loss_", 0.0)) if getattr(est, "loss_", None) is not None else None,
+            nodes=nodes,
+            edges=edges,
+        )
+    if hasattr(est, "tree_"):
+        tr = est.tree_
+        t_nodes = []
+        def walk(nid, depth):
+            if depth > 3 or nid < 0 or len(t_nodes) >= 15:
+                return
+            feat = int(tr.feature[nid])
+            is_leaf = feat < 0
+            val = float(np.ravel(tr.value[nid])[-1])
+            t_nodes.append(dict(
+                id=int(nid), depth=depth, is_leaf=is_leaf,
+                feature="Leaf" if is_leaf else fname(feat),
+                threshold=None if is_leaf else round(float(tr.threshold[nid]), 3),
+                samples=int(tr.n_node_samples[nid]),
+                value=round(val, 3),
+                left=int(tr.children_left[nid]) if not is_leaf else -1,
+                right=int(tr.children_right[nid]) if not is_leaf else -1,
+            ))
+            if not is_leaf and depth < 3:
+                walk(int(tr.children_left[nid]), depth + 1)
+                walk(int(tr.children_right[nid]), depth + 1)
+        walk(0, 0)
+        return dict(kind="tree", depth=int(est.get_depth()), leaves=int(est.get_n_leaves()), total_nodes=int(tr.node_count), nodes=t_nodes)
+    if any(k in etype.lower() for k in ("xgb", "catboost", "forest", "boosting")):
+        return dict(
+            kind="ensemble",
+            estimator=etype,
+            n_estimators=int(getattr(est, "n_estimators", getattr(est, "tree_count_", 100))),
+            max_depth=getattr(est, "max_depth", getattr(est, "depth", None)),
+            learning_rate=getattr(est, "learning_rate", None),
+        )
+    if hasattr(est, "coef_"):
+        c = np.ravel(est.coef_)
+        order = np.argsort(np.abs(c))[::-1][:12]
+        signed = [dict(feature=fname(int(i)), coef=round(float(c[i]), 4)) for i in order]
+        intercept = float(np.ravel(getattr(est, "intercept_", [0.0]))[0])
+        return dict(kind="linear", estimator=etype, intercept=round(intercept, 4), n_features=int(len(c)), weights=signed)
+    if hasattr(est, "support_vectors_") or "knn" in etype.lower() or "neighbors" in etype.lower():
+        sv_pts = []
+        n_sup = int(len(est.support_vectors_)) if hasattr(est, "support_vectors_") else None
+        bounded_sv = None
+        if hasattr(est, "support_vectors_") and n_sup:
+            sv = est.support_vectors_
+            dc = np.ravel(est.dual_coef_) if hasattr(est, "dual_coef_") else np.zeros(n_sup)
+            c_val = float(getattr(est, "C", 1.0))
+            bounded_sv = int(np.sum(np.abs(np.abs(dc) - c_val) < 1e-4))
+            # Pick 2 most variant coordinates of support vectors for a deterministic 2D view
+            stds = np.std(sv, axis=0)
+            top2 = np.argsort(stds)[::-1][:2]
+            idx = np.linspace(0, n_sup - 1, min(90, n_sup), dtype=int)
+            x_raw, y_raw = sv[idx, top2[0]], sv[idx, top2[1]]
+            xr = (x_raw - x_raw.mean()) / (x_raw.std() or 1.0)
+            yr = (y_raw - y_raw.mean()) / (y_raw.std() or 1.0)
+            for j, orig_j in enumerate(idx):
+                a = float(dc[orig_j]) if orig_j < len(dc) else 0.0
+                sv_pts.append(dict(
+                    x=round(float(np.clip(xr[j], -2.6, 2.6)), 3),
+                    y=round(float(np.clip(yr[j], -2.6, 2.6)), 3),
+                    alpha=round(a, 4),
+                    bounded=bool(abs(abs(a) - c_val) < 1e-4),
+                ))
+        return dict(
+            kind="kernel",
+            estimator=etype,
+            is_regression=("svr" in etype.lower() or "regressor" in etype.lower()),
+            n_support=n_sup,
+            n_support_by_class=[int(x) for x in est.n_support_] if hasattr(est, "n_support_") else None,
+            bounded_sv=bounded_sv,
+            n_neighbors=int(getattr(est, "n_neighbors", 0)) or None,
+            kernel=getattr(est, "kernel", None),
+            C=float(getattr(est, "C", 1.0)) if hasattr(est, "C") else None,
+            gamma=str(getattr(est, "gamma", "")) or None,
+            gamma_val=round(float(getattr(est, "_gamma", 0.0)), 6) if hasattr(est, "_gamma") else None,
+            epsilon=float(getattr(est, "epsilon", 0.0)) if hasattr(est, "epsilon") else None,
+            intercept=round(float(np.ravel(getattr(est, "intercept_", [0.0]))[0]), 4),
+            sv_points=sv_pts,
+        )
+    return dict(kind="generic", estimator=etype)
+
+
 @app.get("/api/models/{mid}/insight")
 def insight(mid: str):
     p = load(mid); est = p.steps[-1][1] if hasattr(p, "steps") else p
     try: names = p[:-1].get_feature_names_out()
     except Exception: names = None
+    while hasattr(est, "regressor_") or hasattr(est, "estimators_") or hasattr(est, "models_"):
+        if hasattr(est, "regressor_"):
+            est = est.regressor_
+        elif hasattr(est, "estimators_") and est.estimators_:
+            est = est.estimators_[0]
+        elif hasattr(est, "models_") and est.models_:
+            est = est.models_[0]
+        else:
+            break
+        if hasattr(est, "steps"):
+            if names is None:
+                try: names = est[:-1].get_feature_names_out()
+                except Exception: pass
+            est = est.steps[-1][1]
     imp = getattr(est, "feature_importances_", None)
     if imp is None and hasattr(est, "coef_"): imp = np.abs(np.ravel(est.coef_))
     top = []
     if imp is not None:
         for i in np.argsort(imp)[::-1][:15]:
             top.append(dict(feature=str(names[i]) if names is not None and len(names) == len(imp) else f"f{i}", value=float(imp[i])))
-    return dict(steps=flat(p), estimator=type(est).__name__, params=short(est), importances=top)
+    return dict(steps=flat(p), estimator=type(est).__name__, params=short(est), importances=top, visual=_visual_payload(est, names))
 
 @app.get("/api/selected")
 def selected_info():
@@ -122,14 +258,21 @@ def selected_info():
     except (OSError, ValueError): return {}
 
 @app.get("/api/tables")
-def tables(): return sorted(p.relative_to(TAB).as_posix() for p in TAB.rglob("*.csv"))
+def tables():
+    hidden_cm = {"confusion_matrix_val_dummy_prior.csv", "confusion_matrix_val_gaussian_nb.csv", "confusion_matrix_val_hist_gradient_boosting.csv"}
+    return sorted(p.relative_to(TAB).as_posix() for p in TAB.rglob("*.csv") if p.name not in hidden_cm)
 
 
 @app.get("/api/tables/{name:path}")
 def table(name: str):
     f = locate(TAB, name)
     if f is None or f.suffix.lower() != ".csv": raise HTTPException(404, f"Result not found: {name}")
-    return records(f)[:10000]
+    rows = records(f)[:10000]
+    low_name = f.name.lower()
+    t = "regression" if "regression" in low_name or "mae" in low_name else "classification" if ("classification" in low_name or "dimred" in low_name) else None
+    if t and rows and "model" in rows[0]:
+        rows = [r for r in rows if not is_hidden(t, r.get("model", "")) and "benchmark" not in str(r.get("model", "")).lower()]
+    return rows
 
 
 @app.get("/api/results")

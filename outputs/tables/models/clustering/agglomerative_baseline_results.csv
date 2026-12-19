@@ -1,2 +1,2 @@
 algorithm,config,linkage,metric,requested_k,n_clusters,silhouette,davies_bouldin,calinski_harabasz,n_rows,n_matrix_columns,fit_time_s,scored_on
-agglomerative,"baseline (ward/euclidean, k=8)",ward,euclidean,8,8,0.21002494170392516,1.5579366543918551,1920.9312825591685,8000,16,1.9032541000051424,"disjoint seeded sample of 8,000 allowed rows (seed 42)"
+agglomerative,"baseline (ward/euclidean, k=8)",ward,euclidean,8,8,0.21002494170392516,1.5579366543918551,1920.9312825591685,8000,16,2.169991000002483,"disjoint seeded sample of 8,000 allowed rows (seed 42)"

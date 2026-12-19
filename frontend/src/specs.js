@@ -37,7 +37,7 @@ export const LEAK=[
 ['more','Hidden traps and clustering','Columns that look innocent, and a check that clusters never depend on an outcome.',[
  {c:'bar',f:L+'shared/previous_cancellations_contamination_by_year.csv',x:'ArrivalDateYear',y:['cancel_rate'],title:'Rows with prior cancellations but not flagged as repeat guests',note:'Almost all of them are cancelled, so the raw counter is contaminated by the outcome.'},
  {c:'bar',f:L+'clustering/investigation_cluster_sensitivity.csv',x:'run',y:['silhouette','adjusted_rand_vs_reference'],title:'Does adding one column change the clusters?',note:'A low adjusted Rand index means the clusters changed a lot.'},
- {c:'fig',f:L+'shared/investigation_proxy_stability.png',title:'Are the proxies stable over time?'},
+ {c:'fig',f:L+'shared/investigation_proxy_stability.png',w:1,title:'Are the proxies stable over time?'},
  {c:'fig',f:L+'clustering/evidence_cluster_no_target.png',title:'Clusters without the target'}]]]
 export const CLU=[
 ['cmp','Algorithms','Baseline settings of each algorithm, judged with unsupervised scores only.',[
@@ -70,8 +70,8 @@ export const ARENA=[
 ['reg','Regression','Every baseline model on the same split, then the tuned comparison.',[
  {c:'bar',f:M+'regression/baseline_regression_results.csv',x:'model',y:['cv_R2_mean','val_R2'],title:'R²: cross-validation vs validation'},
  {c:'bar',f:M+'regression/baseline_regression_results.csv',x:'model',y:['val_MAE'],title:'Validation MAE (lower is better)'},
- {c:'bar',f:M+'regression/baseline_regression_mae_comparison.csv',x:'model',y:['val_MAE'],title:'Tuned vs benchmark: validation MAE'},
- {c:'tbl',f:M+'regression/baseline_regression_mae_comparison.csv',cols:['model','kind','val_MAE','val_R2','fit_time_s'],w:1,title:'Tuned vs benchmark models'}]],
+ {c:'bar',f:M+'regression/regression_mae_comparison.csv',x:'model',y:['val_MAE'],title:'Tuned vs benchmark: validation MAE'},
+ {c:'tbl',f:M+'regression/regression_mae_comparison.csv',cols:['model','kind','val_MAE','val_R2','fit_time_s'],w:1,title:'Tuned vs benchmark models'}]],
 ['sea','Seasonality','Does the model hold up in every month of the validation period?',[
  {c:'tbl',f:'seasonal_analysis/validation_by_month_classification.csv',cols:['period','model','bookings','cancel_rate','AUC','Brier_skill_vs_baseline'],max:24,w:1,title:'Classification by month'},
  {c:'fig',f:'seasonal_analysis/fig19_validation_by_month.png',w:1,title:'Validation scores by month'}]]]

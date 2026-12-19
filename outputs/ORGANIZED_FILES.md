@@ -69,6 +69,8 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `agglomerative_pca_baseline.png` - python main.py cluster --algorithm agglomerative
 - `agglomerative_pca_tuned.png` - python main.py cluster --algorithm agglomerative
 - `birch_cluster_sizes.png` - python main.py cluster
+- `birch_pca_baseline.png` - python main.py cluster
+- `birch_pca_tuned.png` - python main.py cluster
 - `cluster_k_selection.png` - python main.py cluster
 - `cluster_pca_baseline.png` - python main.py cluster
 - `cluster_pca_tuned.png` - python main.py cluster
@@ -82,10 +84,20 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `lda_projection_classification.png` - python main.py dimred
 - `pca_2d_by_class_classification.png` - python main.py dimred
 - `pca_variance_and_k_classification.png` - python main.py dimred
+- `pca_variance_and_k_regression.png` - python main.py dimred
 
 ## figures/seasonal_analysis
 
 - `fig19_validation_by_month.png` - python main.py seasonal
+
+## figures/_other
+
+- `mlp_loss_curves.png` - python main.py analyze
+- `mlp_opt_history.png` - python main.py analyze
+- `mlp_param_importance.png` - python main.py analyze
+- `mlp_param_slices.png` - python main.py analyze
+- `mlp_threshold_sweep.png` - python main.py analyze
+- `mlp_val_roc_pr.png` - python main.py analyze
 
 ## tables/data_analysis
 
@@ -166,18 +178,24 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 
 - `baseline_classification_results.csv` - python main.py train
 - `baseline_vs_tuned_classification.csv` - python main.py train
+- `confusion_matrix_test_selected.csv` - python main.py analyze
 - `confusion_matrix_val_decision_tree.csv` - python main.py train
 - `confusion_matrix_val_dummy_prior.csv` - python main.py train
 - `confusion_matrix_val_gaussian_nb.csv` - python main.py train
 - `confusion_matrix_val_hist_gradient_boosting.csv` - python main.py train
 - `confusion_matrix_val_logistic_regression.csv` - python main.py train
 - `confusion_matrix_val_logistic_regression_tuned.csv` - python main.py train
+- `confusion_matrix_val_mlp.csv` - python main.py train
+- `confusion_matrix_val_mlp_baseline.csv` - python main.py train
+- `confusion_matrix_val_mlp_tuned.csv` - python main.py train
 - `confusion_matrix_val_svm_rbf.csv` - python main.py train
 - `confusion_matrix_val_svm_rbf_tuned.csv` - python main.py train
 - `confusion_matrix_val_xgboost.csv` - python main.py train
+- `final_test_results_classification.csv` - python main.py analyze
 - `logistic_regression_tuned_results.csv` - python main.py tune
 - `logistic_regression_tuning_trials.csv` - python main.py tune
 - `svm_kernel_comparison_classification.csv` - python main.py tune
+- `train_scores_classification.csv` - python main.py analyze
 - `tuning_svm_classification_best.json` - python main.py tune
 - `tuning_svm_classification_trials.csv` - python main.py tune
 - `xgboost_classification_best_full.json` - python main.py tune
@@ -189,10 +207,12 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 - `baseline_vs_tuned_regression.csv` - python main.py train
 - `catboost_regression_best_full.json` - python main.py tune
 - `catboost_regression_trials_full.csv` - python main.py tune
+- `final_test_results_regression.csv` - python main.py analyze
 - `regression_mae_chosen.json` - python main.py compare
 - `regression_mae_comparison.csv` - python main.py compare
 - `regression_mae_trials.csv` - python main.py compare
 - `svm_kernel_comparison_regression.csv` - python main.py tune
+- `train_scores_regression.csv` - python main.py analyze
 - `tuning_svm_regression_best.json` - python main.py tune
 - `tuning_svm_regression_trials.csv` - python main.py tune
 - `xgboost_tuned_results.csv` - python main.py tune
@@ -230,12 +250,18 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 ## tables/dimensionality_reduction
 
 - `dimred_comparison_classification.csv` - python main.py dimred
+- `dimred_comparison_regression.csv` - python main.py dimred
 - `lda_summary_classification.csv` - python main.py dimred
 - `pca_components_for_variance_classification.csv` - python main.py dimred
+- `pca_components_for_variance_regression.csv` - python main.py dimred
 - `pca_k_selection_classification.csv` - python main.py dimred
 - `pca_k_selection_classification.json` - python main.py dimred
+- `pca_k_selection_regression.csv` - python main.py dimred
+- `pca_k_selection_regression.json` - python main.py dimred
 - `pca_top_loadings_classification.csv` - python main.py dimred
+- `pca_top_loadings_regression.csv` - python main.py dimred
 - `pca_variance_classification.csv` - python main.py dimred
+- `pca_variance_regression.csv` - python main.py dimred
 
 ## tables/seasonal_analysis
 
@@ -245,6 +271,9 @@ hold what a command wrote since the last refresh; `python organize_outputs.py` m
 
 ## tables/_other
 
+- `mlp_baseline_vs_tuned.csv` - python main.py analyze
+- `mlp_best_params.json` - python main.py analyze
+- `mlp_tuning_trials.csv` - python main.py analyze
 - `tuned_classification_results.csv` - python main.py analyze
 - `tuned_clustering_results.csv` - python main.py analyze
 - `tuned_decision_tree_classification.csv` - python main.py analyze

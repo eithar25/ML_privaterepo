@@ -1,9 +1,0 @@
-model,config,status
-logistic_regression,baseline,MISSING - run the tuner
-logistic_regression,tuned,MISSING - run the tuner
-xgboost,baseline,MISSING - run the tuner
-xgboost,tuned,MISSING - run the tuner
-decision_tree,baseline,MISSING - run the tuner
-decision_tree,tuned,MISSING - run the tuner
-svm,baseline,MISSING - run the tuner
-svm,tuned,MISSING - run the tuner

@@ -1,0 +1,1 @@
+{"panels": [{"title": "Tuned K-Means: bookings per cluster", "xlabel": "cluster", "ylabel": "number of bookings", "series": [{"kind": "bar", "label": "Bars 1", "points": [{"x": "0", "y": 5220.0}, {"x": "1", "y": 47822.0}]}]}]}

@@ -1,0 +1,29 @@
+{
+  "task": "regression",
+  "probe_model": "linear_regression",
+  "scoring": "neg_mean_absolute_error",
+  "folds": 4,
+  "rule": "variance",
+  "best_cv_k": 75,
+  "max_k_allowed_by_narrowest_fold": 92,
+  "variance_level": 0.95,
+  "candidates": [
+    5,
+    10,
+    15,
+    20,
+    26,
+    35,
+    50,
+    75
+  ],
+  "rule_choice": 40,
+  "config_override": null,
+  "final_k": 40,
+  "variance_explained_at_final_k": 0.9519347924286318,
+  "reference_no_reduction": {
+    "cv_score": -20.40715,
+    "cv_std": 5.15568,
+    "val_score": -15.47793
+  }
+}

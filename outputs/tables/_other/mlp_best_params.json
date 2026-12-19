@@ -1,0 +1,24 @@
+{
+  "search_metric": "roc_auc",
+  "best_cv_value": 0.7417621269083743,
+  "n_trials_finished": 37,
+  "n_pruned": 12,
+  "params": {
+    "n_layers": 1,
+    "first_units": 97,
+    "shrink": 0.75,
+    "activation": "relu",
+    "alpha": 0.08082079034430852,
+    "learning_rate_init": 2.1372392861982483e-05,
+    "batch_size": 256,
+    "early_stopping": false,
+    "n_iter_no_change": 5
+  },
+  "hidden_layer_sizes": [
+    97
+  ],
+  "max_iter": 300,
+  "n_seeds_final": 3,
+  "decision_threshold": 0.5,
+  "random_seed": 42
+}

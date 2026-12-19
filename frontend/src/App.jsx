@@ -5,7 +5,7 @@ import {C,Card,Load,Stat} from './ui'
 import Try from './Predict'
 import {Items} from './Spec'
 import Study from './Study'
-import {Idea,Verdicts,Tests,Field} from './Timeline'
+import Leakage from './Leakage'
 import {EDA,LEAK,CLU,DIM,ARENA} from './specs'
 import Dashboard from './Dashboard'
 import {Compare,FinalResults,SearchExplorer,TrainScores,ModelCatalog,ModelDetail} from './Results'
@@ -16,8 +16,8 @@ const J=[['overview','Overview','Hotel intelligence'],['predict','Booking foreca
 ['arena','Model arena','Evaluation'],['final','Final test results','Evaluation'],['train','Training scores','Evaluation'],['search','Hyperparameter lab','Evaluation'],['dimred','PCA / LDA','Evaluation'],['figures','Interactive charts','Evaluation']]
 const ICONS={overview:'◫',predict:'→',data:'▥',leak:'◇',regression:'⌁',classification:'◉',clustering:'◇',arena:'▤',final:'✓',train:'◫',search:'⊙',dimred:'⋈',figures:'▩'}
 
-const REL={'data/t':[['Which columns are safe to use?','leak','verdicts']],'data/time':[['How the chronological split is used by the models','classification']],'data/q':[['Why hidden traps matter','leak','more']],
-'leak/ver':[['Models built on the safe columns','classification']],'dimred/study':[['How the models compare','arena','cls'],['Which columns are used','leak','verdicts']],'leak/fix':[['Compare the models','arena','cls']],'leak/clu':[['Clustering results','clustering']],'clustering/tune':[['Leakage check for clustering','leak','more']],'dimred/cmp':[['Back to the classification models','classification']],'arena/cls':[['Open a classification model','classification']],'arena/reg':[['Open a regression model','regression']]}
+const REL={'data/t':[['Which columns are safe to use?','leak','study']],'data/time':[['How the chronological split is used by the models','classification']],'data/q':[['Why hidden traps matter','leak','more']],
+'leak/ver':[['Models built on the safe columns','classification']],'dimred/study':[['How the models compare','arena','cls'],['Which columns are used','leak','study']],'leak/fix':[['Compare the models','arena','cls']],'leak/clu':[['Clustering results','clustering']],'clustering/tune':[['Leakage check for clustering','leak','more']],'dimred/cmp':[['Back to the classification models','classification']],'arena/cls':[['Open a classification model','classification']],'arena/reg':[['Open a regression model','regression']]}
 const Crumb=({go,trail})=><nav className="crumb"><button className="link" onClick={()=>go('overview')}>Home</button>{trail.map(([l,f],i)=><span key={i}> › {f?<button className="link" onClick={f}>{l}</button>:<b>{l}</b>}</span>)}</nav>
 const Foot=({prev,next})=><div className="foot">{prev?<button className="btn ghost" onClick={prev[1]}>← {prev[0]}</button>:<span/>}{next?<button className="btn" onClick={next[1]}>{next[0]} →</button>:<span/>}</div>
 const jn=(p,go,d)=>{const x=J[J.findIndex(y=>y[0]===p)+d];return x&&[(d>0?'Next: ':'Back to ')+x[1],()=>go(x[0])]}
@@ -30,7 +30,7 @@ function Col(){
     <Bar yAxisId="l" dataKey="count" fill={C[0]}/><Line yAxisId="r" dataKey="cancel_rate" stroke={C[3]} strokeWidth={3}/></ComposedChart></ResponsiveContainer>}</Load>}</Card></>
 }
 const SPEC={data:{t:'Data explorer',s:'Understand the data before any model. Pick a topic.',tabs:[['col','Explore a column','Pick any column and see its distribution, cancellation rate and mean ADR.',[]],...EDA],extra:{col:<Col/>}},
-leak:{t:'Leakage study',s:'Which fields a model may use, and how we proved the rest are leaks.',tabs:[['idea','The big idea','Every booking has a life. A field written late is a leak.',[]],['verdicts','Verdict for every field','Leak, excluded or safe, for each of the fields we checked.',[]],['tests','How we proved it','Four simple tests for a field that is filled in after booking.',[]],['field','Look at one field','Pick a field to see its evidence in four views.',[]],...LEAK],extra:{idea:<Idea/>,verdicts:<Verdicts/>,tests:<Tests/>,field:<Field/>}},
+leak:{t:'Leakage study',s:'Which fields a model may use, and how we proved the rest are leaks.',tabs:[['study','The study','Every column, every decision, and the evidence behind it.',[]],...LEAK],extra:{study:<Leakage/>}},
 clustering:{t:'Clustering',s:'Unsupervised booking segments. Outcome columns are never used to build them.',tabs:CLU},dimred:{t:'PCA / LDA',s:'Does compressing the features help? Start with the four-way study.',tabs:DIM,extra:{study:<Study/>}},arena:{t:'Model arena',s:'Every model side by side on the same split.',tabs:ARENA}}
 function Hub({p,go}){const S=SPEC[p]
   return <><Crumb go={go} trail={[[S.t]]}/><Head t={S.t} s={S.s}/>{p==='arena'&&<><Compare task="classification"/><Compare task="regression"/></>}{p==='clustering'&&<ModelCatalog task="clustering" go={go}/>}<div className="tiles">{S.tabs.map(([k,l,d,it],i)=><button key={k} className="tile" onClick={()=>go(p,k)}><b>{l}</b><span>{d}</span><small>{it.length?`${it.length} views`:'Interactive'} →</small></button>)}</div><Foot prev={jn(p,go,-1)} next={jn(p,go,1)}/></>}

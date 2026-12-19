@@ -1,0 +1,44 @@
+{
+  "regression": {
+    "model": "regression_mlp_tuned",
+    "artifact": "artifacts/regression_mlp_tuned.joblib",
+    "rule": "lowest validation MAE",
+    "validation": {
+      "val_MAE": 13.342430026085214,
+      "val_MSE": 376.65081214310214,
+      "val_RMSE": 19.407493711015395,
+      "val_R2": 0.7306354165377335
+    },
+    "test": {
+      "test_MAE": 17.33946090395858,
+      "test_MSE": 556.731973053992,
+      "test_RMSE": 23.59516842605689,
+      "test_R2": 0.7003342908046268
+    },
+    "evaluated_on": "2026-12-18",
+    "test_rows": 11266
+  },
+  "classification": {
+    "model": "classification_xgboost_baseline",
+    "artifact": "artifacts/classification_xgboost_baseline.joblib",
+    "rule": "highest validation ROC-AUC",
+    "validation": {
+      "val_Accuracy": 0.7471922988769195,
+      "val_Precision": 0.6746666666666666,
+      "val_Recall": 0.4421530933240126,
+      "val_F1": 0.534206081081081,
+      "val_ROC_AUC": 0.8227042214238401,
+      "val_PR_AUC": 0.670494339056973
+    },
+    "test": {
+      "test_Accuracy": 0.7252834868887313,
+      "test_Precision": 0.654987486592778,
+      "test_Recall": 0.46169354838709675,
+      "test_F1": 0.5416112342941611,
+      "test_ROC_AUC": 0.8015938643023974,
+      "test_PR_AUC": 0.6604636438585832
+    },
+    "evaluated_on": "2026-12-18",
+    "test_rows": 11288
+  }
+}

@@ -3,8 +3,9 @@ import {BarChart,Bar,LineChart,Line,XAxis,YAxis,Tooltip,Legend,ResponsiveContain
 import {useGet} from './api'
 import {C,Card,Chips,Load,fmt} from './ui'
 import Try from './Predict'
+import ModelVisualizer from './ModelVisualizer'
 
-export const pretty=s=>String(s??'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bSvm\b/g,'SVM').replace(/\bSvr\b/g,'SVR').replace(/Xgboost/g,'XGBoost').replace(/Catboost/g,'CatBoost').replace(/Gmm/g,'GMM').replace(/Birch/g,'BIRCH')
+export const pretty=s=>String(s??'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bSvm\b/g,'SVM').replace(/\bSvr\b/g,'SVR').replace(/\bMlp\b/g,'MLP').replace(/\bKnn\b/g,'KNN').replace(/\bKmeans\b/g,'K-Means').replace(/Xgboost/g,'XGBoost').replace(/Catboost/g,'CatBoost').replace(/Gmm/g,'GMM').replace(/Birch/g,'BIRCH')
 const metricNames={ROC_AUC:'ROC-AUC',PR_AUC:'PR-AUC',R2:'R²',MAE:'MAE',RMSE:'RMSE',MSE:'MSE',Accuracy:'Accuracy',Precision:'Precision',Recall:'Recall',F1:'F1',silhouette:'Silhouette',davies_bouldin:'Davies–Bouldin',calinski_harabasz:'Calinski–Harabasz'}
 const metrics=t=>t==='classification'?['ROC_AUC','PR_AUC','Accuracy','Precision','Recall','F1']:t==='regression'?['MAE','RMSE','R2','MSE']:['silhouette','davies_bouldin','calinski_harabasz']
 const low=k=>['MAE','RMSE','MSE','davies_bouldin'].includes(k)
@@ -12,9 +13,16 @@ const mark=k=>metricNames[k]||pretty(k)
 const finite=v=>typeof v==='number'&&Number.isFinite(v)
 const display=v=>finite(v)?(Number.isInteger(v)?v.toLocaleString():Math.abs(v)>0&&Math.abs(v)<0.001?v.toExponential(4):fmt(v)):v==null?'—':String(v)
 const short=n=>n.split('/').pop()
-const canonical=(id,task)=>{let k=String(id||'').replace(/^(classification|regression|clustering|cls|reg)_/,'').replace(/_(baseline|tuned|untuned|best|full|quick)$/,'');if(task==='regression'&&k==='catboost_regression')k='catboost';if(task==='classification'&&k==='xgboost_classification')k='xgboost';if(task==='classification'&&['svm','svc','svc_rbf'].includes(k))k='svm_rbf';if(task==='regression'&&['svm','svr','svm_rbf'].includes(k))k='svr_rbf';if(task==='regression'&&k==='xgboost')k='xgboost_regressor';return k}
+const canonical=(id,task)=>{let k=String(id||'').replace(/^(classification|regression|clustering|cls|reg)_/,'').replace(/(_(baseline|tuned|untuned|best|full|quick|1seed|bundle|benchmark))+$/,'');if(task==='regression'&&k==='catboost_regression')k='catboost';if(task==='classification'&&k==='xgboost_classification')k='xgboost';if(task==='classification'&&['svm','svc','svc_rbf'].includes(k))k='svm_rbf';if(task==='regression'&&['svm','svr','svm_rbf'].includes(k))k='svr_rbf';if(task==='regression'&&k==='xgboost')k='xgboost_regressor';return k}
+const HIDDEN={regression:new Set(['dummy_mean','hist_gradient_boosting']),classification:new Set(['dummy_prior','gaussian_nb','hist_gradient_boosting'])}
+const isHidden=(task,id)=>Boolean(HIDDEN[task]?.has(canonical(id,task)))
+const cmpMetric=(a,b,mk)=>{if(!finite(a)&&!finite(b))return 0;if(!finite(a))return 1;if(!finite(b))return -1;return low(mk)?a-b:b-a}
+const bestOf=(vals,mk)=>vals.filter(finite).sort((a,b)=>cmpMetric(a,b,mk))[0]??null
+const pickVariantRow=(arr,variant)=>arr?.find(r=>r.variant===variant)||arr?.[0]
 const selectedFlag=v=>v===true||v===1||String(v).toLowerCase()==='true'
 const value=(rec,t,k)=>rec?.data?.[t==='clustering'?k:'val_'+k]
+const trainValue=(m,variant,k)=>pickVariantRow(m.train?.filter(r=>r.variant===variant),variant)?.data?.['train_'+k]??null
+const testValue=(m,variant,k)=>pickVariantRow(m.test?.filter(r=>r.variant===variant),variant)?.data?.['test_'+k]??null
 const sourceText=r=>r?.source?short(r.source):'No saved result'
 const empty=(m)=> <p className="empty">{m}</p>
 const names=rows=>[...new Set(rows.flatMap(r=>Object.keys(r)))]
@@ -47,7 +55,7 @@ export function Compare({ task, embedded = false }) {
       <Load s={results}>
         {data => {
           const models = data.models.filter(
-            m => m.task === task
+            m => m.task === task && !isHidden(task, m.key)
           )
 
           const d = models.map(m => {
@@ -101,7 +109,7 @@ export function Compare({ task, embedded = false }) {
               tuned_source:
                 tuned?.source || 'N/A'
             }
-          })
+          }).sort((x, y) => cmpMetric(bestOf([x.baseline, x.tuned], mk), bestOf([y.baseline, y.tuned], mk), mk))
 
           return (
             <>
@@ -220,7 +228,8 @@ function FinalTask({task,selection,names:files}){
 }
 function FinalChart({file,mk,setMk,task,selection}){
   const s=useGet('/tables/'+file)
-  return <Card t="Final test report · all evaluated candidates"><div className="bar"><MetricPicker task={task} metric={mk} setMetric={setMk}/><span className="mut">Selected using validation only</span></div><Load s={s}>{rows=>{
+  return <Card t="Final test report · all evaluated candidates"><div className="bar"><MetricPicker task={task} metric={mk} setMetric={setMk}/><span className="mut">Sorted by Test {mark(mk)} · Selected using validation only</span></div><Load s={s}>{rawRows=>{
+    const rows=[...rawRows].filter(r=>!isHidden(task,r.model)&&!String(r.model||'').toLowerCase().includes('benchmark')).sort((a,b)=>cmpMetric(a['test_'+mk]??a['val_'+mk],b['test_'+mk]??b['val_'+mk],mk))
     const d=rows.map(r=>({name:pretty(r.model)+(selectedFlag(r.selected)||r.model===selection?.model?' ★':''),Validation:r['val_'+mk],Test:r['test_'+mk]}))
     return <><ResponsiveContainer width="100%" height={Math.max(280,45*d.length)}><BarChart data={d} layout="vertical"><CartesianGrid strokeDasharray="3 3" horizontal={false}/><XAxis type="number"/><YAxis dataKey="name" type="category" width={210} tick={{fontSize:11}}/><Tooltip formatter={fmt}/><Legend/><Bar dataKey="Validation" fill={C[1]} maxBarSize={20}/><Bar dataKey="Test" fill={C[0]} maxBarSize={20}/></BarChart></ResponsiveContainer><DataTable rows={rows} columns={['model','selected',...names(rows).filter(k=>/^(val|test)_/.test(k))]}/></>
   }}</Load></Card>
@@ -250,9 +259,9 @@ export function SearchExplorer({task:initial,model,embedded=false}){
 }
 export function TrainScores({task:initial,model}){
   const all=useGet('/results'),[task,setTask]=useState(initial||'classification'),[mk,setMk]=useState(metrics(initial||'classification')[0])
-  return <Load s={all}>{data=>{const rows=data.models.filter(m=>m.task===task&&(!model||m.key===model)).flatMap(m=>m.train.map(r=>({...r.data,source:r.source}))),xgb=data.searches.find(s=>s.task==='regression'&&s.model==='xgboost_regressor'&&s.rows.some(r=>finite(r.mean_train_MAE)))
+  return <Load s={all}>{data=>{const rows=data.models.filter(m=>m.task===task&&!isHidden(task,m.key)&&(!model||m.key===model)).flatMap(m=>m.train.filter(r=>!String(r.data?.model||'').toLowerCase().includes('benchmark')).map(r=>({...r.data,source:r.source}))).sort((a,b)=>cmpMetric(a['train_'+mk],b['train_'+mk],mk)),xgb=data.searches.find(s=>s.task==='regression'&&s.model==='xgboost_regressor'&&s.rows.some(r=>finite(r.mean_train_MAE)))
     return <>{!initial&&<Chips v={task} set={v=>{setTask(v);setMk(metrics(v)[0])}} items={[['classification','Classification'],['regression','Regression']]}/>}
-      <Card t="Full training-set scores"><p className="cap">In-sample scores of saved fitted pipelines. These indicate fit, not generalization. Validation, cross-validation and test scores are kept separate.</p>{!rows.length?<>{empty('Full-training results have not been exported for these models. Run the following only after saving the fitted artifacts and adding the dataset. It does not unlock the test split.')}<code>python -m api.export_train_scores --task {task}</code></>:<><div className="bar"><MetricPicker task={task} metric={mk} setMetric={setMk}/></div><ResponsiveContainer width="100%" height={Math.max(270,rows.length*38)}><BarChart data={rows.map(r=>({...r,name:pretty(r.model)}))} layout="vertical"><CartesianGrid strokeDasharray="3 3"/><XAxis type="number"/><YAxis type="category" width={210} dataKey="name" tick={{fontSize:11}}/><Tooltip formatter={fmt}/><Bar dataKey={'train_'+mk} name={'Train '+mark(mk)} fill={C[0]} maxBarSize={25}/></BarChart></ResponsiveContainer><DataTable rows={rows}/></>}</Card>
+      <Card t="Full training-set scores"><p className="cap">In-sample scores of saved fitted pipelines. These indicate fit, not generalization. Validation, cross-validation and test scores are kept separate.</p>{!rows.length?<>{empty('Full-training results have not been exported for these models. Run the following only after saving the fitted artifacts and adding the dataset. It does not unlock the test split.')}<code>python -m api.export_train_scores --task {task}</code></>:<><div className="bar"><MetricPicker task={task} metric={mk} setMetric={setMk}/><span className="mut">Sorted by Train {mark(mk)}</span></div><ResponsiveContainer width="100%" height={Math.max(270,rows.length*38)}><BarChart data={rows.map(r=>({...r,name:pretty(r.model)}))} layout="vertical"><CartesianGrid strokeDasharray="3 3"/><XAxis type="number"/><YAxis type="category" width={210} dataKey="name" tick={{fontSize:11}}/><Tooltip formatter={fmt}/><Bar dataKey={'train_'+mk} name={'Train '+mark(mk)} fill={C[0]} maxBarSize={25}/></BarChart></ResponsiveContainer><DataTable rows={rows}/></>}</Card>
       {task==='regression'&&(!model||model==='xgboost_regressor')&&xgb&&<Card t="XGBoost · mean fold-training MAE"><p className="cap">Available from the saved tuning trials. These are average training-fold scores, not full-training-set metrics.</p><ResponsiveContainer width="100%" height={260}><BarChart data={xgb.rows.map(r=>({...r,label:'Depth '+r.max_depth+' / '+r.n_estimators+' trees'}))}><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="label" tick={{fontSize:11}}/><YAxis/><Tooltip formatter={fmt}/><Legend/><Bar dataKey="mean_train_MAE" name="Mean fold train MAE" fill={C[0]}/><Bar dataKey="mean_cv_MAE" name="Mean CV MAE" fill={C[1]}/></BarChart></ResponsiveContainer></Card>}</>
   }}</Load>
 }
@@ -261,13 +270,45 @@ function BestMetadata({m}){
 }
 function Variant({m,variant}){
   const [idx,setIdx]=useState(0),items=m[variant],r=items[Math.min(idx,items.length-1)]
-  return <Card t={pretty(variant)+' results'}>{!r?empty('No saved evaluation row for this variant. Search-only results can be viewed under Hyperparameters.'):<><div className="bar"><select aria-label={variant+' result source'} value={idx} onChange={e=>setIdx(+e.target.value)}>{items.map((x,i)=><option key={i} value={i}>{sourceText(x)}</option>)}</select></div><div className="metric-list">{Object.entries(r.data).filter(([k,v])=>finite(v)&&(/^(val_|cv_|mean_cv_|train_)/.test(k)||['silhouette','davies_bouldin','calinski_harabasz','fit_time_s'].includes(k))).map(([k,v])=><div key={k}><span>{k}</span><b>{fmt(v)}</b></div>)}</div><details><summary>Full saved result</summary><DataTable rows={[r.data]}/></details></>}</Card>
+  const trainRow=pickVariantRow(m.train?.filter(x=>x.variant===variant),variant)?.data
+  const testRow=pickVariantRow(m.test?.filter(x=>x.variant===variant),variant)?.data
+  const merged=r||trainRow||testRow?{...(r?.data||{}),...(trainRow||{}),...(testRow||{})}:null
+  return <Card t={pretty(variant)+' results'}>{!merged?empty('No saved evaluation row for this variant. Search-only results can be viewed under Hyperparameters.'):<>{items.length>0&&<div className="bar"><select aria-label={variant+' result source'} value={idx} onChange={e=>setIdx(+e.target.value)}>{items.map((x,i)=><option key={i} value={i}>{sourceText(x)}</option>)}</select></div>}<div className="metric-list">{Object.entries(merged).filter(([k,v])=>finite(v)&&(/^(val_|cv_|mean_cv_|train_|test_)/.test(k)||['silhouette','davies_bouldin','calinski_harabasz','fit_time_s'].includes(k))).map(([k,v])=><div key={k}><span>{k}</span><b>{fmt(v)}</b></div>)}</div><details><summary>Full saved result</summary><DataTable rows={[merged]}/></details></>}</Card>
 }
 export function ModelCatalog({task,go}){
   const results=useGet('/results'),sel=useGet('/selected'),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[mk,setMk]=useState(metrics(task)[0])
-  return <Load s={results}>{d=>{const list=d.models.filter(m=>m.task===task&&pretty(m.key).toLowerCase().includes(q.toLowerCase())&&(filter==='all'||filter==='tuned'&&(m.tuned.length||m.best.length||d.searches.some(s=>s.model===m.key&&s.task===task))||filter==='artifact'&&m.artifacts.length))
-    return <><div className="bar filters"><input aria-label="Search models" placeholder="Search models…" value={q} onChange={e=>setQ(e.target.value)}/><MetricPicker task={task} metric={mk} setMetric={setMk}/><Chips v={filter} set={setFilter} items={[['all','All models'],['tuned','Tuned / searched'],['artifact','Predict-ready']]}/></div><div className="model-grid">{list.map(m=>{const search=d.searches.filter(s=>s.task===task&&s.model===m.key),chosen=m.artifacts.some(a=>a.id===sel.d?.[task]?.model)||canonical(sel.d?.[task]?.model,task)===m.key,b=value(m.baseline[0],task,mk),t=value(m.tuned[0],task,mk)
-      return <button className="model-card" key={m.key} onClick={()=>go(task,null,m.key)}><div className="model-title"><h3>{pretty(m.key)}</h3>{chosen&&<span className="badge goldbadge">Selected</span>}</div><div className="model-scores"><div><small>Baseline {mark(mk)}</small><strong>{display(b)}</strong></div><div><small>Tuned {mark(mk)}</small><strong>{display(t)}</strong></div></div><div className="model-footer"><span>{search.length?search.reduce((n,s)=>n+s.rows.length,0)+' search trials':m.best.length?'Search metadata':'Saved result'} · {m.artifacts.length?'Artifact ready':'Report only'}</span><b>View ↗</b></div></button>})}</div>{!list.length&&empty('No models match your filters.')}{task!=='clustering'&&<div className="grid"><button className="tile" onClick={()=>go('arena',task==='classification'?'cls':'reg')}><b>Compare baseline and tuned scores</b><span>Open the model arena →</span></button><button className="tile" onClick={()=>go('final')}><b>Held-out final evaluation</b><span>See the selected model and test results →</span></button></div>}</>
+  return <Load s={results}>{d=>{
+    const scoreForSort=m=>bestOf([value(m.baseline[0],task,mk),value(m.tuned[0],task,mk),testValue(m,'baseline',mk),testValue(m,'tuned',mk)],mk)
+    const list=d.models.filter(m=>m.task===task&&!isHidden(task,m.key)&&pretty(m.key).toLowerCase().includes(q.toLowerCase())&&(filter==='all'||filter==='tuned'&&(m.tuned.length||m.best.length||d.searches.some(s=>s.model===m.key&&s.task===task))||filter==='artifact'&&m.artifacts.length)).sort((a,b)=>cmpMetric(scoreForSort(a),scoreForSort(b),mk))
+    const rankColor=i=>i===0?'#b78628':i===1?'#64748b':i===2?'#9a5b32':'#475569'
+    const rankBg=i=>i===0?'#fef3c7':i===1?'#f1f5f9':i===2?'#ffedd5':'#f8fafc'
+    return <><div className="bar filters"><input aria-label="Search models" placeholder="Search models…" value={q} onChange={e=>setQ(e.target.value)}/><MetricPicker task={task} metric={mk} setMetric={setMk}/><Chips v={filter} set={setFilter} items={[['all','All models'],['tuned','Tuned / searched'],['artifact','Predict-ready']]}/></div>
+      <Card t={`Leaderboard · sorted by ${mark(mk)} (${low(mk)?'lowest first':'highest first'})`}>
+        {!list.length?empty('No models match your filters.'):<div className="scroll"><table>
+          <thead><tr>
+            <th style={{width:58}}>Rank</th>
+            <th>Model</th>
+            <th>Baseline {mark(mk)}</th>
+            <th>Tuned {mark(mk)}</th>
+            {task!=='clustering'&&<><th>Train {mark(mk)}</th><th>Val {mark(mk)}</th><th>Test {mark(mk)}</th></>}
+            <th>Info</th>
+            <th style={{width:80}}></th>
+          </tr></thead>
+          <tbody>{list.map((m,idx)=>{
+            const search=d.searches.filter(s=>s.task===task&&s.model===m.key),chosen=m.artifacts.some(a=>a.id===sel.d?.[task]?.model)||canonical(sel.d?.[task]?.model,task)===m.key,b=value(m.baseline[0],task,mk),t=value(m.tuned[0],task,mk),trBest=bestOf([trainValue(m,'baseline',mk),trainValue(m,'tuned',mk)],mk),valBest=bestOf([b,t],mk),teBest=bestOf([testValue(m,'baseline',mk),testValue(m,'tuned',mk)],mk)
+            return <tr key={m.key} onClick={()=>go(task,null,m.key)} style={{cursor:'pointer'}}>
+              <td><span style={{display:'inline-block',minWidth:30,textAlign:'center',padding:'3px 8px',borderRadius:999,fontWeight:700,fontSize:12,background:rankBg(idx),color:rankColor(idx)}}>#{idx+1}</span></td>
+              <td><b>{pretty(m.key)}</b> {chosen&&<span className="badge goldbadge" style={{marginLeft:6}}>Selected</span>}</td>
+              <td className="number-cell">{display(b)}</td>
+              <td className="number-cell">{display(t)}</td>
+              {task!=='clustering'&&<><td className="number-cell">{display(trBest)}</td><td className="number-cell"><b>{display(valBest)}</b></td><td className="number-cell">{display(teBest)}</td></>}
+              <td><small className="mut">{search.length?search.reduce((n,s)=>n+s.rows.length,0)+' trials':m.best.length?'Search summary':'Saved'} · {m.artifacts.length?'Artifact ready':'Report only'}</small></td>
+              <td><button className="btn ghost sm" onClick={e=>{e.stopPropagation();go(task,null,m.key)}}>View ↗</button></td>
+            </tr>
+          })}</tbody>
+        </table></div>}
+      </Card>
+      {task!=='clustering'&&<div className="grid"><button className="tile" onClick={()=>go('arena',task==='classification'?'cls':'reg')}><b>Compare baseline and tuned scores</b><span>Open the model arena →</span></button><button className="tile" onClick={()=>go('final')}><b>Held-out final evaluation</b><span>See the selected model and test results →</span></button></div>}</>
   }}</Load>
 }
 export function ModelDetail({task,id,go}){
@@ -275,8 +316,8 @@ export function ModelDetail({task,id,go}){
   return <Load s={all}>{d=>{const m=d.models.find(m=>m.task===task&&m.key===id)
     if(!m)return empty('Model not found in saved output catalog.')
     const matrixFiles=(files.d||[]).filter(n=>{const f=short(n).replace('.csv','');return f==='confusion_matrix_val_'+id||f==='confusion_matrix_val_'+id+'_tuned'})
-    return <><button className="link" onClick={()=>go(task)}>← All {task} models</button><h2>{pretty(m.key)}</h2><p className="sub">Saved experiments · {m.artifacts.length?'Prediction artifact available':'Reports available independently of model artifacts'}</p><Chips cls="tabs" v={tab} set={setTab} items={[['overview','Model results'],['search','Hyperparameters'],...(task!=='clustering'?[['train','Train scores']]:[]),...(matrixFiles.length?[['matrix','Validation matrix']]:[]),...(m.artifacts.length?[['pipeline','Data handling'],['try','Try model']]:[])]}/>
-      {tab==='overview'&&<><div className="grid"><Variant m={m} variant="baseline"/><Variant m={m} variant="tuned"/></div><BestMetadata m={m}/></>}{tab==='search'&&<SearchExplorer task={task} model={id}/>} {tab==='train'&&<TrainScores task={task} model={id}/>} {tab==='matrix'&&<div className="grid">{matrixFiles.map(f=><Confusion key={f} file={f} title={f.includes('_tuned')?'Tuned · validation':'Baseline · validation'}/>)}</div>}{tab==='pipeline'&&<Pipeline models={m.artifacts}/>} {tab==='try'&&<Try models={m.artifacts}/>}</>
+    return <><button className="link" onClick={()=>go(task)}>← All {task} models</button><h2>{pretty(m.key)}</h2><p className="sub">Saved experiments · {m.artifacts.length?'Prediction artifact available':'Reports available independently of model artifacts'}</p><Chips cls="tabs" v={tab} set={setTab} items={[['overview','Model results'],...(m.artifacts.length?[['visual','Visual architecture']]:[]),['search','Hyperparameters'],...(task!=='clustering'?[['train','Train scores']]:[]),...(matrixFiles.length?[['matrix','Validation matrix']]:[]),...(m.artifacts.length?[['pipeline','Data handling'],['try','Try model']]:[])]}/>
+      {tab==='overview'&&<><div className="grid"><Variant m={m} variant="baseline"/><Variant m={m} variant="tuned"/></div><BestMetadata m={m}/>{m.artifacts.length>0&&<ModelVisualizer models={m.artifacts}/>}</>}{tab==='visual'&&<ModelVisualizer models={m.artifacts}/>}{tab==='search'&&<SearchExplorer task={task} model={id}/>} {tab==='train'&&<TrainScores task={task} model={id}/>} {tab==='matrix'&&<div className="grid">{matrixFiles.map(f=><Confusion key={f} file={f} title={f.includes('_tuned')?'Tuned · validation':'Baseline · validation'}/>)}</div>}{tab==='pipeline'&&<Pipeline models={m.artifacts}/>} {tab==='try'&&<Try models={m.artifacts}/>}</>
   }}</Load>
 }
 

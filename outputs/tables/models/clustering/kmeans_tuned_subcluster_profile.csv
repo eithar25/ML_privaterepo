@@ -1,11 +1,3 @@
 cluster,size,share_%,mean_LeadTime,mean_TotalNights,mean_TotalGuests,mean_HasKids,top_MarketSegment,top_CustomerType,posthoc_cancel_rate
-0,3029,9.2,87.67,3.56,2.09,0.0,Offline TA/TO (100%),Transient (96%),0.163
-1,4505,13.7,22.1,4.02,2.03,0.0,Online TA (97%),Transient (90%),0.308
-2,2699,8.2,125.47,7.97,2.1,0.0,Online TA (82%),Transient (92%),0.443
-3,2996,9.1,158.17,2.99,2.06,0.0,Offline TA/TO (37%),Transient-Party (99%),0.205
-4,2748,8.4,99.7,3.41,3.01,0.0,Online TA (100%),Transient (97%),0.429
-5,8126,24.8,126.05,3.69,2.0,0.0,Online TA (98%),Transient (98%),0.43
-6,1248,3.8,177.63,3.15,1.0,0.0,Offline TA/TO (52%),Transient-Party (83%),0.23
-7,1533,4.7,89.58,5.05,1.0,0.0,Online TA (80%),Transient (95%),0.464
-8,1590,4.8,85.85,3.64,2.1,0.0,Direct (98%),Transient (98%),0.197
-9,4328,13.2,112.13,1.71,2.07,0.0,Online TA (92%),Transient (96%),0.454
+0,32802,68.6,105.38,3.77,2.04,0.0,Online TA (71%),Transient (84%),0.355
+1,15020,31.4,16.06,1.75,1.54,0.0,Online TA (50%),Transient (81%),0.175

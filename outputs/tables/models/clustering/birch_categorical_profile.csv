@@ -1,81 +1,85 @@
 Cluster,MarketSegment,Percentage,Feature,CustomerType
-0,Online TA,76.78502508683906,MarketSegment,
-0,Direct,16.03627942879197,MarketSegment,
-0,Offline TA/TO,5.866460825935932,MarketSegment,
-0,Complementary,0.6561173292165187,MarketSegment,
-0,Groups,0.4052489386337322,MarketSegment,
-0,Corporate,0.2508683905827866,MarketSegment,
-1,Online TA,72.84770490675109,MarketSegment,
-1,Offline TA/TO,14.376161310302113,MarketSegment,
-1,Direct,7.521849838276788,MarketSegment,
-1,Groups,4.545454545454546,MarketSegment,
-1,Corporate,0.6434519303557911,MarketSegment,
-1,Aviation,0.06193654944601197,MarketSegment,
-1,Complementary,0.003440919413667332,MarketSegment,
-2,Online TA,55.21557719054242,MarketSegment,
-2,Offline TA/TO,15.229485396383865,MarketSegment,
-2,Direct,13.438803894297635,MarketSegment,
-2,Groups,7.249652294853965,MarketSegment,
-2,Corporate,6.507881316643487,MarketSegment,
-2,Complementary,1.5067222994900324,MarketSegment,
-2,Aviation,0.8402874362540567,MarketSegment,
-2,Undefined,0.01159017153453871,MarketSegment,
-3,Corporate,64.00679117147709,MarketSegment,
-3,Complementary,22.410865874363328,MarketSegment,
-3,Direct,4.4142614601018675,MarketSegment,
-3,Online TA,3.7351443123938877,MarketSegment,
-3,Aviation,3.0560271646859083,MarketSegment,
-3,Offline TA/TO,2.3769100169779285,MarketSegment,
-4,Corporate,56.15384615384615,MarketSegment,
-4,Complementary,20.0,MarketSegment,
-4,Online TA,19.230769230769234,MarketSegment,
-4,Groups,2.307692307692308,MarketSegment,
-4,Direct,1.5384615384615385,MarketSegment,
-4,Offline TA/TO,0.7692307692307693,MarketSegment,
-5,Corporate,81.44796380090497,MarketSegment,
-5,Complementary,10.407239819004525,MarketSegment,
-5,Offline TA/TO,4.524886877828054,MarketSegment,
-5,Direct,3.167420814479638,MarketSegment,
-5,Aviation,0.4524886877828055,MarketSegment,
-6,Corporate,32.83582089552239,MarketSegment,
-6,Online TA,16.417910447761194,MarketSegment,
-6,Offline TA/TO,14.925373134328357,MarketSegment,
-6,Groups,11.194029850746269,MarketSegment,
-6,Direct,10.44776119402985,MarketSegment,
-6,Complementary,8.208955223880597,MarketSegment,
-6,Aviation,5.970149253731343,MarketSegment,
-7,Corporate,44.230769230769226,MarketSegment,
-7,Direct,20.94017094017094,MarketSegment,
-7,Online TA,17.52136752136752,MarketSegment,
-7,Offline TA/TO,8.333333333333332,MarketSegment,
-7,Aviation,6.837606837606838,MarketSegment,
-7,Complementary,1.282051282051282,MarketSegment,
-7,Groups,0.8547008547008548,MarketSegment,
-0,,91.142416055577,CustomerType,Transient
-0,,6.1559243535314545,CustomerType,Transient-Party
-0,,2.450791200308761,CustomerType,Contract
-0,,0.2508683905827866,CustomerType,Group
-1,,85.56190214025187,CustomerType,Transient
-1,,12.277200467965041,CustomerType,Transient-Party
-1,,1.8133645310026838,CustomerType,Contract
-1,,0.3475328607804005,CustomerType,Group
-2,,77.53245248029671,CustomerType,Transient
-2,,17.211404728789987,CustomerType,Transient-Party
-2,,4.618683356513677,CustomerType,Contract
-2,,0.6374594343996292,CustomerType,Group
-3,,90.66213921901529,CustomerType,Transient
-3,,7.979626485568761,CustomerType,Transient-Party
-3,,1.3582342954159592,CustomerType,Group
-4,,90.76923076923077,CustomerType,Transient
-4,,9.230769230769232,CustomerType,Transient-Party
-5,,92.76018099547511,CustomerType,Transient
-5,,6.334841628959276,CustomerType,Transient-Party
-5,,0.904977375565611,CustomerType,Group
-6,,76.11940298507463,CustomerType,Transient
-6,,17.16417910447761,CustomerType,Transient-Party
-6,,5.223880597014925,CustomerType,Contract
-6,,1.4925373134328357,CustomerType,Group
-7,,83.76068376068376,CustomerType,Transient
-7,,8.974358974358974,CustomerType,Transient-Party
-7,,6.837606837606838,CustomerType,Group
-7,,0.4273504273504274,CustomerType,Contract
+0,Online TA,77.52983912817851,MarketSegment,
+0,Direct,14.867669953295279,MarketSegment,
+0,Offline TA/TO,6.927867151011936,MarketSegment,
+0,Groups,0.46704722366372603,MarketSegment,
+0,Corporate,0.15568240788790866,MarketSegment,
+0,Complementary,0.05189413596263622,MarketSegment,
+1,Online TA,44.17762530970078,MarketSegment,
+1,Offline TA/TO,20.011435105774726,MarketSegment,
+1,Groups,14.827520487897846,MarketSegment,
+1,Corporate,10.329712216504669,MarketSegment,
+1,Direct,10.25347817800648,MarketSegment,
+1,Complementary,0.34305317324185247,MarketSegment,
+1,Aviation,0.05717552887364208,MarketSegment,
+2,Online TA,69.06739663960732,MarketSegment,
+2,Direct,15.546535774966962,MarketSegment,
+2,Offline TA/TO,11.195016046818953,MarketSegment,
+2,Corporate,2.0388899377005854,MarketSegment,
+2,Complementary,1.3498206531999246,MarketSegment,
+2,Groups,0.7551444213705871,MarketSegment,
+2,Aviation,0.028317915801397017,MarketSegment,
+2,Undefined,0.018878610534264678,MarketSegment,
+3,Online TA,75.14880952380952,MarketSegment,
+3,Direct,14.285714285714285,MarketSegment,
+3,Aviation,5.5059523809523805,MarketSegment,
+3,Corporate,2.083333333333333,MarketSegment,
+3,Offline TA/TO,1.9345238095238095,MarketSegment,
+3,Complementary,0.5952380952380952,MarketSegment,
+3,Groups,0.4464285714285714,MarketSegment,
+4,Online TA,73.13323572474377,MarketSegment,
+4,Direct,19.91215226939971,MarketSegment,
+4,Complementary,3.074670571010249,MarketSegment,
+4,Offline TA/TO,2.9282576866764276,MarketSegment,
+4,Corporate,0.7320644216691069,MarketSegment,
+4,Groups,0.21961932650073207,MarketSegment,
+5,Online TA,71.97258187357197,MarketSegment,
+5,Offline TA/TO,17.34958111195735,MarketSegment,
+5,Groups,6.082762122366082,MarketSegment,
+5,Direct,3.6202081746636203,MarketSegment,
+5,Corporate,0.6702208682406703,MarketSegment,
+5,Complementary,0.30464584920030463,MarketSegment,
+6,Online TA,71.7463848720801,MarketSegment,
+6,Direct,16.198553948832036,MarketSegment,
+6,Offline TA/TO,8.815350389321468,MarketSegment,
+6,Groups,2.57230255839822,MarketSegment,
+6,Corporate,0.6674082313681869,MarketSegment,
+7,Online TA,30.913613749434642,MarketSegment,
+7,Corporate,27.951153324287652,MarketSegment,
+7,Offline TA/TO,13.274536408864767,MarketSegment,
+7,Direct,10.832202623247401,MarketSegment,
+7,Groups,7.914970601537766,MarketSegment,
+7,Complementary,5.06558118498417,MarketSegment,
+7,Aviation,4.047942107643601,MarketSegment,
+0,,90.01037882719253,CustomerType,Transient
+0,,7.550596782563571,CustomerType,Transient-Party
+0,,2.1536066424494034,CustomerType,Contract
+0,,0.2854177477944992,CustomerType,Group
+1,,62.874023251381736,CustomerType,Transient
+1,,34.41966838193253,CustomerType,Transient-Party
+1,,2.2489041356965886,CustomerType,Contract
+1,,0.45740423098913663,CustomerType,Group
+2,,92.91108174438362,CustomerType,Transient
+2,,3.8795544647913913,CustomerType,Transient-Party
+2,,2.7185199169341137,CustomerType,Contract
+2,,0.49084387389088163,CustomerType,Group
+3,,95.53571428571429,CustomerType,Transient
+3,,3.571428571428571,CustomerType,Contract
+3,,0.744047619047619,CustomerType,Transient-Party
+3,,0.1488095238095238,CustomerType,Group
+4,,94.21669106881406,CustomerType,Transient
+4,,3.22108345534407,CustomerType,Contract
+4,,2.2693997071742316,CustomerType,Transient-Party
+4,,0.29282576866764276,CustomerType,Group
+5,,83.52373698908352,CustomerType,Transient
+5,,12.221375983752221,CustomerType,Transient-Party
+5,,3.6405178979436403,CustomerType,Contract
+5,,0.6143691292206144,CustomerType,Group
+6,,81.63236929922135,CustomerType,Transient
+6,,16.601779755283648,CustomerType,Transient-Party
+6,,1.6824249165739709,CustomerType,Contract
+6,,0.08342602892102337,CustomerType,Group
+7,,78.19990954319313,CustomerType,Transient
+7,,19.222071460877434,CustomerType,Transient-Party
+7,,1.4699231117141565,CustomerType,Contract
+7,,1.1080958842152873,CustomerType,Group

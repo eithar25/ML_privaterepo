@@ -1,34 +1,23 @@
 Feature,cluster,Category,Percentage
-MarketSegment,0,Online TA,49.8
-MarketSegment,0,Direct,16.7
-MarketSegment,0,Corporate,13.3
-MarketSegment,0,Offline TA/TO,10.7
-MarketSegment,0,Groups,5.5
-MarketSegment,0,Complementary,2.7
-MarketSegment,0,Aviation,1.3
-MarketSegment,0,Undefined,0.0
-MarketSegment,1,Online TA,71.2
-MarketSegment,1,Offline TA/TO,16.1
-MarketSegment,1,Direct,6.5
+MarketSegment,0,Online TA,76.4
+MarketSegment,0,Direct,16.2
+MarketSegment,0,Offline TA/TO,5.9
+MarketSegment,0,Complementary,0.8
+MarketSegment,0,Groups,0.4
+MarketSegment,0,Corporate,0.3
+MarketSegment,1,Online TA,64.5
+MarketSegment,1,Offline TA/TO,14.4
+MarketSegment,1,Direct,9.7
 MarketSegment,1,Groups,5.4
-MarketSegment,1,Corporate,0.6
-MarketSegment,1,Complementary,0.1
-MarketSegment,1,Aviation,0.1
-MarketSegment,2,Online TA,76.4
-MarketSegment,2,Direct,16.2
-MarketSegment,2,Offline TA/TO,5.9
-MarketSegment,2,Complementary,0.8
-MarketSegment,2,Groups,0.4
-MarketSegment,2,Corporate,0.3
-CustomerType,0,Transient,80.5
-CustomerType,0,Transient-Party,15.0
-CustomerType,0,Contract,3.5
-CustomerType,0,Group,0.9
-CustomerType,1,Transient,83.7
-CustomerType,1,Transient-Party,13.5
-CustomerType,1,Contract,2.5
-CustomerType,1,Group,0.4
-CustomerType,2,Transient,91.1
-CustomerType,2,Transient-Party,6.2
-CustomerType,2,Contract,2.4
-CustomerType,2,Group,0.3
+MarketSegment,1,Corporate,4.6
+MarketSegment,1,Complementary,0.9
+MarketSegment,1,Aviation,0.5
+MarketSegment,1,Undefined,0.0
+CustomerType,0,Transient,91.1
+CustomerType,0,Transient-Party,6.2
+CustomerType,0,Contract,2.4
+CustomerType,0,Group,0.3
+CustomerType,1,Transient,82.7
+CustomerType,1,Transient-Party,14.0
+CustomerType,1,Contract,2.8
+CustomerType,1,Group,0.5
