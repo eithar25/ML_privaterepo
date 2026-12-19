@@ -28,7 +28,7 @@ PARAM_KEYS = ("n_clusters", "init", "n_init", "algorithm", "max_iter", "tol")
 DEFAULT_TUNING = {
     "method": "grid",
     "n_trials": 40,  # only used by optuna
-    "min_k": 3,      # set to 2 if you also want to try k=2
+    "min_k": 2,      # set to 2 if you also want to try k=2
     "min_cluster_share": 0.02,
     "split_big_cluster": 0.5,
     "stability_runs": 5,

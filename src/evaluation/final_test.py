@@ -60,6 +60,8 @@ def run_final_test(ctx, cfg, task, force=False):
         if _task_of(f.stem) != task or any(k in f.stem for k in SKIP):
             continue
         model = joblib.load(f)
+        if isinstance(model, dict) and "pipeline" in model:   # the MLP tuner saves a bundle, not a bare pipeline
+            model = model["pipeline"]
         cols = _columns(model)
         if cols is None or any(c not in sp.val.columns for c in cols):
             print(f"  [skip] {f.name}: cannot tell which input columns it expects")

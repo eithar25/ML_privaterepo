@@ -47,7 +47,7 @@ exactly, and arrivals span 2015-07-01 to 2017-08-31 (verified by `python main.py
 | source_columns         | 31         |
 | numeric_columns        | 18         |
 | text_columns           | 13         |
-| memory_MB              | 80.5       |
+| memory_MB              | 72.3       |
 | first_arrival          | 2015-07-01 |
 | last_arrival           | 2017-08-31 |
 | schema_matches_H2_spec | True       |
@@ -99,9 +99,9 @@ among stays, so removing them changes the base rate substantially (41.7% cancell
 
 | IsCanceled   |   rows |   duplicate_rows |   duplicate_share |
 |:-------------|-------:|-----------------:|------------------:|
-| 0            | 46,228 |            8,849 |             0.191 |
-| 1            | 33,102 |           17,053 |             0.515 |
-| all          | 79,330 |           25,902 |             0.327 |
+| 0            |  46228 |             8849 |             0.191 |
+| 1            |  33102 |            17053 |             0.515 |
+| all          |  79330 |            25902 |             0.327 |
 
 **Decision: drop exact duplicates.** There is no booking identifier, so we cannot prove that a duplicate is the same booking
 entered twice rather than two genuine identical bookings (for example two rooms for one group). We drop them because
@@ -193,8 +193,6 @@ levels (for example `Online TA`, `BB` meals, `Transient` customers).
 | StaysInWeekNights                  |       2.77 |              -0.25 |                 1.25 |   15    |  34   |
 | Children                           |       3.55 |               3.2  |                 8.87 |    2    |   3   |
 | Babies                             |      38.87 |              13.05 |                 0.77 |    1    |  10   |
-| PreviousCancellationsAdj           |      25.4  |              14.58 |                 0.91 |    5    |  21   |
-| PreviousBookingsNotCanceled        |      17.47 |               8.09 |                 2.86 |   29.97 |  58   |
 | DaysInWaitingList                  |      14.39 |               7.82 |                 1.77 |  223    | 391   |
 | TotalNights                        |       3.49 |               0.29 |                 2.12 |   21    |  48   |
 | TotalGuests                        |       0.82 |              -0.09 |                36.93 |    5    |  12   |
@@ -223,14 +221,14 @@ alter the target, and let tree models handle the heterogeneity; scaled models se
 
 | MarketSegment   |   rows |   median |   Q1 |    Q3 |   IQR |   fence_1p5 |   fence_3p0 |   pct_above_1p5 |   n_above_3p0 |   max |   global_winsor_limit_p99.9 |
 |:----------------|-------:|---------:|-----:|------:|------:|------------:|------------:|----------------:|--------------:|------:|----------------------------:|
-| Online TA       | 20,534 |   108    | 89.2 | 134.1 |  44.8 |       201.4 |       268.6 |             2.1 |            24 | 375.5 |                         279 |
-| Offline TA/TO   |  5,197 |    82    | 71.8 |  98.7 |  26.9 |       139   |       179.3 |             3.2 |            45 | 365   |                         279 |
-| Direct          |  3,261 |   108    | 88   | 139.5 |  51.5 |       216.8 |       294   |             2.9 |             5 | 451.5 |                         279 |
-| Groups          |  1,704 |    72    | 62   |  96   |  34   |       147   |       198   |             8.7 |             7 | 250   |                         279 |
-| Corporate       |  1,632 |    75    | 65   |  95   |  30   |       140   |       185   |             3.3 |             4 | 220   |                         279 |
+| Online TA       |  20534 |   108    | 89.2 | 134.1 |  44.8 |       201.4 |       268.6 |             2.1 |            24 | 375.5 |                         279 |
+| Offline TA/TO   |   5197 |    82    | 71.8 |  98.7 |  26.9 |       139   |       179.3 |             3.2 |            45 | 365   |                         279 |
+| Direct          |   3261 |   108    | 88   | 139.5 |  51.5 |       216.8 |       294   |             2.9 |             5 | 451.5 |                         279 |
+| Groups          |   1704 |    72    | 62   |  96   |  34   |       147   |       198   |             8.7 |             7 | 250   |                         279 |
+| Corporate       |   1632 |    75    | 65   |  95   |  30   |       140   |       185   |             3.3 |             4 | 220   |                         279 |
 | Complementary   |    357 |     0    |  0   |   0   |   0   |         0   |         0   |             8.4 |            30 | 170   |                         279 |
 | Aviation        |    119 |    95    | 95   | 110   |  15   |       132.5 |       155   |             0   |             0 | 110   |                         279 |
-| ALL (global)    | 32,806 |    99.45 |      |       |       |             |             |                 |               | 451.5 |                         279 |
+| ALL (global)    |  32806 |    99.45 |      |       |       |             |             |                 |               | 451.5 |                         279 |
 
 ![ADR by market segment with the global winsorising limit (regression training rows)](../outputs/figures/data_analysis/fig17_adr_outliers_by_segment.png)
 
@@ -253,25 +251,20 @@ bookings are cancelled (96% in the training split, from only 557 rows).
 ADR shows clear seasonality (summer peak), strong room-type and segment effects, and a level that drifts over time. This
 non-stationarity is one reason for the chronological split, and a limitation for any model that must extrapolate.
 
-|                             |   spearman_with_IsCanceled |
-|:----------------------------|---------------------------:|
-| LeadTime                    |                      0.202 |
-| HasAgent                    |                      0.107 |
-| TotalNights                 |                      0.086 |
-| StaysInWeekNights           |                      0.086 |
-| HasCompany                  |                     -0.084 |
-| PreviousBookingsNotCanceled |                     -0.081 |
-| ADR                         |                      0.073 |
-| TotalGuests                 |                      0.072 |
-| Adults                      |                      0.065 |
-| IsRepeatedGuest             |                     -0.05  |
-| StaysInWeekendNights        |                      0.045 |
-| Children                    |                      0.036 |
-| Babies                      |                     -0.018 |
-| ArrivalWeekOfYear           |                      0.012 |
-| PreviousCancellationsAdj    |                      0.01  |
-| DaysInWaitingList           |                      0.008 |
-| WeekendNightRatio           |                      0.003 |
+|                      |   spearman_with_IsCanceled |
+|:---------------------|---------------------------:|
+| LeadTime             |                      0.202 |
+| HasAgent             |                      0.107 |
+| TotalNights          |                      0.086 |
+| StaysInWeekNights    |                      0.086 |
+| HasCompany           |                     -0.084 |
+| TotalGuests          |                      0.072 |
+| Adults               |                      0.065 |
+| StaysInWeekendNights |                      0.045 |
+| Children             |                      0.036 |
+| Babies               |                     -0.018 |
+| ArrivalWeekOfYear    |                      0.012 |
+| WeekendNightRatio    |                      0.003 |
 
 ![Spearman correlation of the booking-time numeric features and IsCanceled (training split)](../outputs/figures/data_analysis/fig08_correlation.png)
 
@@ -282,13 +275,12 @@ predictive power must lie in the categorical variables and in interactions. Stro
 construction (`TotalGuests`/`Adults`, `TotalNights`/`StaysInWeekNights`) or from definition (`IsRepeatedGuest` /
 `PreviousBookingsNotCanceled`):
 
-| a                    | b                           |   spearman |
-|:---------------------|:----------------------------|-----------:|
-| StaysInWeekendNights | WeekendNightRatio           |       0.87 |
-| IsRepeatedGuest      | PreviousBookingsNotCanceled |       0.87 |
-| Adults               | TotalGuests                 |       0.86 |
-| StaysInWeekNights    | TotalNights                 |       0.83 |
-| HasCompany           | HasAgent                    |      -0.67 |
+| a                    | b                 |   spearman |
+|:---------------------|:------------------|-----------:|
+| StaysInWeekendNights | WeekendNightRatio |       0.87 |
+| Adults               | TotalGuests       |       0.86 |
+| StaysInWeekNights    | TotalNights       |       0.83 |
+| HasCompany           | HasAgent          |      -0.67 |
 
 ### 2.7 Extended analyses (training split, or train + validation for time views)
 
@@ -300,7 +292,6 @@ harmless for trees but matters for linear models and for the PCA/LDA experiments
 |                     |   cramers_v_with_IsCanceled |
 |:--------------------|----------------------------:|
 | Agent               |                       0.242 |
-| DepositType         |                       0.198 |
 | MarketSegment       |                       0.186 |
 | Country             |                       0.177 |
 | DistributionChannel |                       0.128 |
@@ -338,34 +329,28 @@ split would hide and what justifies the chronological protocol (test months are 
 (Jan–Apr 2017) with the **same calendar months of training** (Jan–Apr 2016): comparing against all of training would report
 pure seasonality as drift (`ArrivalMonth` PSI above 6). The cancellation rate rises from 26.6% to 32.8%, and:
 
-| feature                     | kind        |   psi_seasonal |   psi_all_train |   ks_stat | verdict        |
-|:----------------------------|:------------|---------------:|----------------:|----------:|:---------------|
-| Agent                       | categorical |          0.457 |           0.347 |           | major shift    |
-| ADR                         | numeric     |          0.206 |           0.047 |    0.1994 | moderate shift |
-| Country                     | categorical |          0.146 |           0.108 |           | moderate shift |
-| CustomerType                | categorical |          0.136 |           0.227 |           | moderate shift |
-| LeadTime                    | numeric     |          0.135 |           0.022 |    0.1204 | moderate shift |
-| MarketSegment               | categorical |          0.076 |           0.061 |           | stable         |
-| ReservedRoomType            | categorical |          0.057 |           0.034 |           | stable         |
-| Meal                        | categorical |          0.032 |           0.038 |           | stable         |
-| TotalNights                 | numeric     |          0.028 |           0.021 |    0.0708 | stable         |
-| ArrivalMonth                | categorical |          0.024 |           6.522 |           | stable         |
-| StaysInWeekNights           | numeric     |          0.02  |           0.015 |    0.0593 | stable         |
-| TotalGuests                 | numeric     |          0.018 |           0.005 |    0.0418 | stable         |
-| Adults                      | numeric     |          0.018 |           0.005 |    0.0433 | stable         |
-| PreviousCancellationsAdj    | numeric     |          0.018 |           0.005 |    0.0056 | stable         |
-| WeekendNightRatio           | numeric     |          0.017 |           0.013 |    0.0476 | stable         |
-| ArrivalDOW                  | categorical |          0.015 |           0.004 |           | stable         |
-| DistributionChannel         | categorical |          0.014 |           0.013 |           | stable         |
-| StaysInWeekendNights        | numeric     |          0.012 |           0.004 |    0.0476 | stable         |
-| HasAgent                    | numeric     |          0.004 |           0.002 |    0.0208 | stable         |
-| HasCompany                  | numeric     |          0.003 |           0.002 |    0.0126 | stable         |
-| Children                    | numeric     |          0.002 |           0     |    0.0097 | stable         |
-| IsRepeatedGuest             | numeric     |          0.001 |           0     |    0.0067 | stable         |
-| DepositType                 | categorical |          0.001 |           0.001 |           | stable         |
-| Babies                      | numeric     |          0     |           0     |    0.001  | stable         |
-| DaysInWaitingList           | numeric     |          0     |           0     |    0.0173 | stable         |
-| PreviousBookingsNotCanceled | numeric     |          0     |           0     |    0.008  | stable         |
+| feature              | kind        |   psi_seasonal |   psi_all_train |   ks_stat | verdict        |
+|:---------------------|:------------|---------------:|----------------:|----------:|:---------------|
+| Agent                | categorical |          0.457 |           0.347 |           | major shift    |
+| Country              | categorical |          0.146 |           0.108 |           | moderate shift |
+| CustomerType         | categorical |          0.136 |           0.227 |           | moderate shift |
+| LeadTime             | numeric     |          0.135 |           0.022 |    0.1204 | moderate shift |
+| MarketSegment        | categorical |          0.076 |           0.061 |           | stable         |
+| ReservedRoomType     | categorical |          0.057 |           0.034 |           | stable         |
+| Meal                 | categorical |          0.032 |           0.038 |           | stable         |
+| TotalNights          | numeric     |          0.028 |           0.021 |    0.0708 | stable         |
+| ArrivalMonth         | categorical |          0.024 |           6.522 |           | stable         |
+| StaysInWeekNights    | numeric     |          0.02  |           0.015 |    0.0593 | stable         |
+| TotalGuests          | numeric     |          0.018 |           0.005 |    0.0418 | stable         |
+| Adults               | numeric     |          0.018 |           0.005 |    0.0433 | stable         |
+| WeekendNightRatio    | numeric     |          0.017 |           0.013 |    0.0476 | stable         |
+| ArrivalDOW           | categorical |          0.015 |           0.004 |           | stable         |
+| DistributionChannel  | categorical |          0.014 |           0.013 |           | stable         |
+| StaysInWeekendNights | numeric     |          0.012 |           0.004 |    0.0476 | stable         |
+| HasAgent             | numeric     |          0.004 |           0.002 |    0.0208 | stable         |
+| HasCompany           | numeric     |          0.003 |           0.002 |    0.0126 | stable         |
+| Children             | numeric     |          0.002 |           0     |    0.0097 | stable         |
+| Babies               | numeric     |          0     |           0     |    0.001  | stable         |
 
 |             |   train (all) |   train (same calendar months) |   validation |
 |:------------|--------------:|-------------------------------:|-------------:|
@@ -387,11 +372,11 @@ representation is high-dimensional with weakly correlated columns, so PCA is exp
 
 |                |   components_needed |
 |:---------------|--------------------:|
-| 80%            |                  14 |
+| 80%            |                  13 |
 | 90%            |                  26 |
-| 95%            |                  39 |
-| 99%            |                  74 |
-| matrix_columns |                 162 |
+| 95%            |                  38 |
+| 99%            |                  75 |
+| matrix_columns |                 154 |
 
 ![Scree plot and cumulative explained variance (training split)](../outputs/figures/data_analysis/fig16_pca_preview.png)
 
@@ -566,8 +551,8 @@ Automated checks (`python main.py audit`, all passing):
 | clustering     | Clustering pipeline never contains a supervised (target) encoder | PASS     | te_cols are ignored for task='clustering'                                                |
 | classification | Shuffled-label test: validation AUC about 0.5                    | PASS     | AUC = 0.514                                                                              |
 | regression     | Shuffled-label test: validation R2 about 0 or below              | PASS     | R2 = -0.012                                                                              |
-| classification | Strict variant is within 0.01 of the default                     | PASS     | default 0.8200, strict 0.8201 (cost of dropping the columns whose timing is unverified)  |
-| regression     | Strict variant is within 0.01 of the default                     | PASS     | default 0.6926, strict 0.6891 (cost of dropping the columns whose timing is unverified)  |
+| classification | Strict variant is within 0.01 of the default                     | PASS     | default 0.8125, strict 0.8121 (cost of dropping the columns whose timing is unverified)  |
+| regression     | Strict variant is within 0.01 of the default                     | PASS     | default 0.6842, strict 0.6794 (cost of dropping the columns whose timing is unverified)  |
 
 Single-column evidence: one model per column on a chronological hold-out. It flags the **direct** leaks at once and says
 nothing about when a column becomes known.
@@ -614,17 +599,17 @@ booking-time columns the evidence accepts.
 
 | setting                                               |   AUC |   gain_vs_reference_AUC |
 |:------------------------------------------------------|------:|------------------------:|
-| + ReservationStatus (outcome_derived)                 | 1     |                   0.18  |
-| + StatusDaysFromArrival (outcome_derived)             | 1     |                   0.18  |
-| + LifeDays (outcome_derived)                          | 0.987 |                   0.167 |
-| + RequiredCarParkingSpaces (post_booking_suspected)   | 0.827 |                   0.008 |
-| + RoomMismatch (post_booking_suspected)               | 0.827 |                   0.007 |
-| + AssignedRoomType (post_booking_suspected)           | 0.82  |                   0.001 |
-| reference (booking-time columns the evidence accepts) | 0.819 |                   0     |
-| + Company (quality)                                   | 0.818 |                  -0.001 |
-| + PreviousCancellations (outcome_derived)             | 0.817 |                  -0.003 |
-| + ArrivalDateWeekNumber (quality)                     | 0.815 |                  -0.004 |
-| + ReservationStatusDate (outcome_derived)             | 0.694 |                  -0.126 |
+| + ReservationStatus (outcome_derived)                 | 1     |                   0.188 |
+| + StatusDaysFromArrival (outcome_derived)             | 1     |                   0.188 |
+| + LifeDays (outcome_derived)                          | 0.985 |                   0.173 |
+| + RoomMismatch (post_booking_suspected)               | 0.822 |                   0.01  |
+| + RequiredCarParkingSpaces (post_booking_suspected)   | 0.82  |                   0.008 |
+| + AssignedRoomType (post_booking_suspected)           | 0.813 |                   0.001 |
+| reference (booking-time columns the evidence accepts) | 0.812 |                   0     |
+| + Company (quality)                                   | 0.812 |                  -0     |
+| + ArrivalDateWeekNumber (quality)                     | 0.812 |                  -0     |
+| + PreviousCancellations (outcome_derived)             | 0.811 |                  -0.001 |
+| + ReservationStatusDate (outcome_derived)             | 0.808 |                  -0.004 |
 
 For **regression** the same two tables. A condemned column can look informative on its own (room type alone explains part
 of the price), yet none of them adds anything measurable when added to the reference set. The exclusion therefore rests on
@@ -669,18 +654,18 @@ timing and meaning, not on a metric.
 
 | setting                                               |    R2 |   gain_vs_reference_R2 |
 |:------------------------------------------------------|------:|-----------------------:|
-| + Company (quality)                                   | 0.684 |                  0.004 |
-| + PreviousCancellations (outcome_derived)             | 0.68  |                  0     |
-| + LifeDays (outcome_derived)                          | 0.68  |                  0     |
-| + RequiredCarParkingSpaces (post_booking_suspected)   | 0.68  |                  0     |
-| reference (booking-time columns the evidence accepts) | 0.68  |                  0     |
-| + StatusDaysFromArrival (outcome_derived)             | 0.679 |                 -0     |
-| + RoomMismatch (post_booking_suspected)               | 0.677 |                 -0.003 |
-| + IsCanceled (outcome_derived)                        | 0.677 |                 -0.003 |
-| + ReservationStatus (outcome_derived)                 | 0.675 |                 -0.005 |
-| + AssignedRoomType (post_booking_suspected)           | 0.673 |                 -0.006 |
-| + ReservationStatusDate (outcome_derived)             | 0.67  |                 -0.009 |
-| + ArrivalDateWeekNumber (quality)                     | 0.644 |                 -0.036 |
+| + Company (quality)                                   | 0.679 |                  0.003 |
+| + StatusDaysFromArrival (outcome_derived)             | 0.679 |                  0.002 |
+| + IsCanceled (outcome_derived)                        | 0.678 |                  0.002 |
+| + ReservationStatus (outcome_derived)                 | 0.678 |                  0.002 |
+| + PreviousCancellations (outcome_derived)             | 0.678 |                  0.001 |
+| + RoomMismatch (post_booking_suspected)               | 0.678 |                  0.001 |
+| + LifeDays (outcome_derived)                          | 0.677 |                  0.001 |
+| reference (booking-time columns the evidence accepts) | 0.676 |                  0     |
+| + AssignedRoomType (post_booking_suspected)           | 0.676 |                 -0.001 |
+| + RequiredCarParkingSpaces (post_booking_suspected)   | 0.668 |                 -0.008 |
+| + ReservationStatusDate (outcome_derived)             | 0.667 |                 -0.009 |
+| + ArrivalDateWeekNumber (quality)                     | 0.635 |                 -0.041 |
 
 Interpretation:
 
@@ -699,17 +684,17 @@ columns whose timing is unverified; `unverified` adds them back; `extended` adds
 
 | variant    |   AUC |
 |:-----------|------:|
-| default    | 0.82  |
-| strict     | 0.82  |
-| unverified | 0.82  |
-| extended   | 0.819 |
+| default    | 0.813 |
+| strict     | 0.812 |
+| unverified | 0.814 |
+| extended   | 0.814 |
 
 | variant    |    R2 |
 |:-----------|------:|
-| default    | 0.693 |
-| strict     | 0.689 |
-| unverified | 0.688 |
-| extended   | 0.692 |
+| default    | 0.684 |
+| strict     | 0.679 |
+| unverified | 0.684 |
+| extended   | 0.681 |
 
 Read the `default` and `strict` rows together: the difference between them is the price of excluding the borderline
 columns, and the `unverified` row is what those columns would buy back. If `strict` sits within noise of `default`,
@@ -790,11 +775,30 @@ the linear model). **Adoption rule: a change becomes a default only if it lowers
 
 Classification (ROC-AUC):
 
-*`preprocessing_ablation_classification` is not in `outputs/` in this copy of the project, so this line has nothing to show.*
+| variant                                                                  | target_encoded   |   tree_cv_AUC |   tree_val_AUC |   linear_cv_AUC |   linear_val_AUC |
+|:-------------------------------------------------------------------------|:-----------------|--------------:|---------------:|----------------:|-----------------:|
+| A  current default set (one-hot Country/Agent, ArrivalMonth categorical) | -                |         0.72  |          0.822 |           0.723 |            0.794 |
+| B  + target-encode Country and Agent                                     | Country,Agent    |         0.715 |          0.817 |           0.705 |            0.774 |
+| C  + target-encode Agent only                                            | Agent            |         0.728 |          0.821 |           0.712 |            0.789 |
+| D  + target-encode Country only                                          | Country          |         0.715 |          0.816 |           0.717 |            0.777 |
+| E  ArrivalMonth categorical -> MonthSin/MonthCos                         | -                |         0.711 |          0.821 |           0.724 |            0.794 |
+| F  + HasAgent, WeekendNightRatio                                         | -                |         0.72  |          0.822 |           0.723 |            0.794 |
+| G  + WeekSin/WeekCos (cyclical ISO week)                                 | -                |         0.723 |          0.82  |           0.722 |            0.794 |
+| H  everything new (E+F+G), one-hot Country/Agent                         | -                |         0.725 |          0.819 |           0.724 |            0.795 |
 
 Regression (R², MAE on validation):
 
-*`preprocessing_ablation_regression` is not in `outputs/` in this copy of the project, so this line has nothing to show.*
+| variant                                                                                              | target_encoded   |   tree_cv_R2 |   tree_val_R2 |   tree_val_MAE |   linear_cv_R2 |   linear_val_R2 |   linear_val_MAE |
+|:-----------------------------------------------------------------------------------------------------|:-----------------|-------------:|--------------:|---------------:|---------------:|----------------:|-----------------:|
+| A  current default set (one-hot Country/Agent, ArrivalMonth categorical)                             | -                |        0.453 |         0.696 |         14.697 |          0.4   |           0.666 |           15.466 |
+| B  + target-encode Country and Agent                                                                 | Country,Agent    |        0.453 |         0.701 |         14.596 |          0.389 |           0.658 |           15.648 |
+| C  + target-encode Agent only                                                                        | Agent            |        0.454 |         0.697 |         14.713 |          0.386 |           0.658 |           15.66  |
+| D  + target-encode Country only                                                                      | Country          |        0.444 |         0.695 |         14.713 |          0.402 |           0.666 |           15.459 |
+| E  ArrivalMonth categorical -> MonthSin/MonthCos                                                     | -                |        0.382 |         0.694 |         14.554 |          0.142 |           0.651 |           15.632 |
+| F  + HasAgent, WeekendNightRatio                                                                     | -                |        0.455 |         0.695 |         14.685 |          0.4   |           0.666 |           15.47  |
+| G  + WeekSin/WeekCos (cyclical ISO week)                                                             | -                |        0.38  |         0.693 |         14.702 |          0.325 |           0.67  |           15.363 |
+| H  + ArrivalDateYear (booking-time price-level trend; validation is a year no training row has seen) | -                |        0.463 |         0.686 |         14.939 |          0.401 |           0.727 |           14.026 |
+| I  H + target-encode Agent only                                                                      | Agent            |        0.464 |         0.696 |         14.76  |          0.403 |           0.708 |           14.871 |
 
 Outcome:
 
@@ -827,12 +831,13 @@ the internal early-stopping split of gradient boosting so the baseline is determ
 
 | model                  |   cv_MAE_mean |   cv_MAE_std |   cv_RMSE_mean |   cv_R2_mean |   val_MAE |   val_MSE |   val_RMSE |   val_R2 |   fit_time_s |
 |:-----------------------|--------------:|-------------:|---------------:|-------------:|----------:|----------:|-----------:|---------:|-------------:|
-| dummy_mean             |        28.863 |        4.38  |         38.918 |       -0.227 |    27.489 |  1398.3   |     37.394 |   -0     |        0.271 |
-| linear_regression      |        20.578 |        4.838 |         26.702 |        0.399 |    14.022 |   382.252 |     19.551 |    0.727 |        5.342 |
-| decision_tree          |        23.792 |        3.332 |         32.277 |        0.16  |    18.308 |   709.255 |     26.632 |    0.493 |        0.775 |
-| hist_gradient_boosting |        19.304 |        4.569 |         25.498 |        0.465 |    14.952 |   436.166 |     20.885 |    0.688 |        4.296 |
-| catboost               |        19.527 |        5.647 |         25.904 |        0.449 |    14.336 |   409.247 |     20.23  |    0.707 |        1.624 |
-| xgboost_regressor      |        20.041 |        5.728 |         26.563 |        0.422 |    15.312 |   457.272 |     21.384 |    0.673 |        0.518 |
+| dummy_mean             |        28.863 |        4.38  |         38.918 |       -0.227 |    27.489 |  1398.3   |     37.394 |   -0     |        0.154 |
+| linear_regression      |        20.578 |        4.838 |         26.702 |        0.399 |    14.022 |   382.252 |     19.551 |    0.727 |        0.736 |
+| hist_gradient_boosting |        19.241 |        5.58  |         25.79  |        0.453 |    14.697 |   424.467 |     20.603 |    0.696 |        2.54  |
+| catboost               |        19.678 |        5.718 |         26.07  |        0.442 |    14.278 |   408.424 |     20.21  |    0.708 |        8.04  |
+| xgboost_regressor      |        20.153 |        5.802 |         26.795 |        0.41  |    15.464 |   459.094 |     21.426 |    0.672 |        1.257 |
+| svr_rbf                |        20.765 |        6.688 |         27.402 |        0.381 |    16.788 |   513.604 |     22.663 |    0.633 |      662.224 |
+| decision_tree          |        23.728 |        4.097 |         32.086 |        0.169 |    19.016 |   742.178 |     27.243 |    0.469 |        1.171 |
 
 * All real models beat the mean predictor (validation R² 0.00) by a wide margin. **Linear regression has the best overall validation score** (but see Section 6.4: the win comes from April alone)
   (MAE 14.02, RMSE 19.55, R² 0.727), ahead of gradient boosting (MAE 15.0, RMSE 20.9, R² 0.688): the price is largely additive in
@@ -858,12 +863,14 @@ the internal early-stopping split of gradient boosting so the baseline is determ
 
 | model                  |   cv_ROC_AUC_mean |   cv_ROC_AUC_std |   cv_F1_mean |   val_Accuracy |   val_Precision |   val_Recall |   val_F1 |   val_ROC_AUC |   val_PR_AUC |   fit_time_s |
 |:-----------------------|------------------:|-----------------:|-------------:|---------------:|----------------:|-------------:|---------:|--------------:|-------------:|-------------:|
-| dummy_prior            |             0.5   |            0     |        0     |          0.672 |           0     |        0     |    0     |         0.5   |        0.328 |        0.274 |
-| gaussian_nb            |             0.633 |            0.061 |        0.47  |          0.62  |           0.453 |        0.766 |    0.569 |         0.703 |        0.516 |        0.385 |
-| decision_tree          |             0.592 |            0.041 |        0.389 |          0.688 |           0.525 |        0.499 |    0.512 |         0.64  |        0.427 |        0.677 |
-| hist_gradient_boosting |             0.739 |            0.074 |        0.373 |          0.742 |           0.645 |        0.476 |    0.548 |         0.823 |        0.676 |        4.165 |
-| logistic_regression    |             0.728 |            0.049 |        0.337 |          0.733 |           0.649 |        0.403 |    0.497 |         0.798 |        0.635 |        0.776 |
-| xgboost                |             0.741 |            0.08  |        0.343 |          0.747 |           0.678 |        0.435 |    0.53  |         0.824 |        0.68  |        1.17  |
+| dummy_prior            |             0.5   |            0     |        0     |          0.672 |           0     |        0     |    0     |         0.5   |        0.328 |        0.078 |
+| gaussian_nb            |             0.619 |            0.058 |        0.453 |          0.592 |           0.433 |        0.792 |    0.56  |         0.685 |        0.482 |        0.192 |
+| hist_gradient_boosting |             0.72  |            0.081 |        0.35  |          0.746 |           0.652 |        0.485 |    0.556 |         0.822 |        0.669 |        1.195 |
+| xgboost                |             0.731 |            0.076 |        0.322 |          0.747 |           0.675 |        0.442 |    0.534 |         0.823 |        0.67  |        0.886 |
+| logistic_regression    |             0.723 |            0.054 |        0.352 |          0.733 |           0.647 |        0.408 |    0.5   |         0.794 |        0.613 |        1.978 |
+| svm_rbf                |             0.725 |            0.054 |        0.298 |          0.733 |           0.671 |        0.366 |    0.473 |         0.792 |        0.631 |      134.145 |
+| decision_tree          |             0.58  |            0.041 |        0.357 |          0.681 |           0.513 |        0.516 |    0.515 |         0.64  |        0.425 |        1.17  |
+| mlp                    |             0.728 |            0.058 |        0.327 |          0.742 |           0.651 |        0.458 |    0.538 |         0.81  |        0.655 |       24.047 |
 
 Validation confusion matrices (rows = actual, columns = predicted, threshold 0.5):
 
@@ -871,15 +878,15 @@ Gradient boosting:
 
 |          |   pred_0 |   pred_1 |
 |:---------|---------:|---------:|
-| actual_0 |     5114 |      751 |
-| actual_1 |     1498 |     1363 |
+| actual_0 |     5123 |      742 |
+| actual_1 |     1472 |     1389 |
 
 Logistic regression:
 
 |          |   pred_0 |   pred_1 |
 |:---------|---------:|---------:|
-| actual_0 |     5242 |      623 |
-| actual_1 |     1708 |     1153 |
+| actual_0 |     5230 |      635 |
+| actual_1 |     1695 |     1166 |
 
 * 32.8% of validation bookings are cancelled, so the majority-class rule already scores 67.2% accuracy; accuracy alone is
   misleading and ROC-AUC / PR-AUC (PR-AUC baseline 0.328) are the primary criteria.
@@ -902,21 +909,21 @@ Davies–Bouldin and Calinski–Harabasz use all rows.
 
 | algorithm   | config                    |   n_clusters |   silhouette |   davies_bouldin |   calinski_harabasz |   n_rows |   n_matrix_columns |   fit_time_s |
 |:------------|:--------------------------|-------------:|-------------:|-----------------:|--------------------:|---------:|-------------------:|-------------:|
-| kmeans      | baseline (k=8, n_init=10) |            8 |        0.198 |            1.336 |             14167.8 |    53042 |                 20 |         0.58 |
+| kmeans      | baseline (k=8, n_init=10) |            8 |        0.258 |             1.34 |             14910.8 |    53042 |                 16 |        0.519 |
 
 Preliminary investigation of the number of clusters (internal criteria only; no label is used):
 
 |   k |   inertia |   silhouette |   davies_bouldin |   calinski_harabasz |
 |----:|----------:|-------------:|-----------------:|--------------------:|
-|   2 |    356221 |        0.686 |            0.899 |             16611.9 |
-|   3 |    284211 |        0.428 |            0.962 |             17129.4 |
-|   4 |    240842 |        0.266 |            1.314 |             16659.2 |
-|   5 |    207886 |        0.272 |            1.209 |             16576.9 |
-|   6 |    187265 |        0.198 |            1.286 |             15889.6 |
-|   7 |    173570 |        0.194 |            1.342 |             14983.2 |
-|   8 |    162991 |        0.198 |            1.336 |             14167.8 |
-|   9 |    154461 |        0.192 |            1.316 |             13447.2 |
-|  10 |    147871 |        0.192 |            1.351 |             12748.2 |
+|   2 |  187244   |        0.458 |            0.882 |             19368.5 |
+|   3 |  138312   |        0.325 |            1.221 |             22492.2 |
+|   4 |  121504   |        0.276 |            1.354 |             19514.2 |
+|   5 |  107844   |        0.25  |            1.291 |             18168.8 |
+|   6 |   99258.5 |        0.235 |            1.368 |             16709.4 |
+|   7 |   91947.7 |        0.263 |            1.385 |             15734.2 |
+|   8 |   86122.7 |        0.258 |            1.34  |             14910.8 |
+|   9 |   81647   |        0.242 |            1.431 |             14125.3 |
+|  10 |   77347.1 |        0.266 |            1.264 |             13581.1 |
 
 ![Elbow, silhouette and Davies–Bouldin versus the number of clusters](../outputs/figures/models/clustering/cluster_k_selection.png)
 
@@ -935,16 +942,16 @@ tuned here.
 
 Cluster profile in original units (the last column is shown post hoc for interpretation only):
 
-|   cluster |   size |   share_% |   mean_LeadTime |   mean_TotalNights |   mean_TotalGuests |   mean_ADR |   mean_PreviousCancellationsAdj |   mean_PreviousBookingsNotCanceled |   mean_IsRepeatedGuest |   mean_HasKids | top_MarketSegment   | top_CustomerType   |   posthoc_cancel_rate |
-|----------:|-------:|----------:|----------------:|-------------------:|-------------------:|-----------:|--------------------------------:|-----------------------------------:|-----------------------:|---------------:|:--------------------|:-------------------|----------------------:|
-|         0 |   8289 |      15.6 |           65.66 |               3.08 |               2.4  |     159.9  |                            0    |                               0    |                   0    |           0    | Online TA (89%)     | Transient (95%)    |                 0.375 |
-|         1 |   9661 |      18.2 |          111.27 |               2.13 |               2.04 |      92.93 |                            0    |                               0.01 |                   0    |           0    | Online TA (47%)     | Transient (68%)    |                 0.312 |
-|         2 |   1163 |       2.2 |           12.98 |               1.84 |               1.31 |      74.26 |                            0.08 |                               3.64 |                   0.99 |           0.03 | Corporate (53%)     | Transient (86%)    |                 0.121 |
-|         3 |   5163 |       9.7 |           85.22 |               3.36 |               3.31 |     151.46 |                            0    |                               0    |                   0    |           1    | Online TA (77%)     | Transient (91%)    |                 0.339 |
-|         4 |  15277 |      28.8 |          102.31 |               4.77 |               2.02 |      98.91 |                            0    |                               0    |                   0    |           0    | Online TA (81%)     | Transient (92%)    |                 0.358 |
-|         5 |    392 |       0.7 |           14.51 |               1.75 |               1.16 |      62.77 |                            2.8  |                              14.81 |                   1    |           0.01 | Corporate (71%)     | Transient (92%)    |                 0.122 |
-|         6 |   7090 |      13.4 |            3.24 |               1.63 |               1.65 |     103.53 |                            0    |                               0    |                   0    |           0    | Online TA (54%)     | Transient (87%)    |                 0.117 |
-|         7 |   6007 |      11.3 |           78.82 |               2.78 |               1    |      93.44 |                            0    |                               0.01 |                   0    |           0    | Online TA (43%)     | Transient (59%)    |                 0.277 |
+|   cluster |   size |   share_% |   mean_LeadTime |   mean_TotalNights |   mean_TotalGuests |   mean_HasKids | top_MarketSegment   | top_CustomerType   |   posthoc_cancel_rate |
+|----------:|-------:|----------:|----------------:|-------------------:|-------------------:|---------------:|:--------------------|:-------------------|----------------------:|
+|         0 |   5219 |       9.8 |           84.58 |               3.35 |               3.31 |              1 | Online TA (76%)     | Transient (91%)    |                 0.336 |
+|         1 |   6515 |      12.3 |          126.48 |               3.47 |               2.08 |              0 | Offline TA/TO (64%) | Transient (64%)    |                 0.226 |
+|         2 |   4322 |       8.1 |            3.17 |               1.47 |               2.06 |              0 | Online TA (57%)     | Transient (88%)    |                 0.127 |
+|         3 |   5932 |      11.2 |           14.73 |               4.58 |               2.01 |              0 | Online TA (78%)     | Transient (89%)    |                 0.269 |
+|         4 |   7612 |      14.4 |           82.5  |               1.59 |               2.13 |              0 | Online TA (85%)     | Transient (89%)    |                 0.377 |
+|         5 |  13704 |      25.8 |          119.49 |               4.33 |               2.16 |              0 | Online TA (98%)     | Transient (93%)    |                 0.415 |
+|         6 |   4845 |       9.1 |            6.8  |               1.51 |               1    |              0 | Online TA (34%)     | Transient (85%)    |                 0.122 |
+|         7 |   4893 |       9.2 |           97    |               3.07 |               1    |              0 | Online TA (43%)     | Transient (55%)    |                 0.305 |
 
 Interpretation of the k = 8 baseline: (4) 29% long-lead online bookings with long stays (4.8 nights) at an average rate;
 (1) 18% long-lead short stays at an average rate; (0) 16% high-rate (ADR 160) online bookings with a medium lead time;

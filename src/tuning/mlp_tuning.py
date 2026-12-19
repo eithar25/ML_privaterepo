@@ -26,6 +26,7 @@ from sklearn.pipeline import Pipeline
 
 from src.classification.mlp import SeedAveragedMLP, params_to_mlp_kwargs
 from src.common import ROOT, artifacts_dir, save_fig, save_table
+from src.output_layout import table_path
 from src.data.splitting import cv_splitter
 from src.evaluation.metrics import classification_metrics, confusion
 from src.evaluation.runner import CV_SCORING, run_supervised
@@ -176,7 +177,7 @@ def _row(cfg, model, label, cv_df, cv_time, pipe_fit_time, val_m, threshold, n_f
 
 
 def _merge_table(cfg, name, rows, keys=("model", "config")):
-    path = ROOT / cfg["paths"]["outputs"] / "tables" / f"{name}.csv"
+    path = table_path(name, cfg) or (ROOT / cfg["paths"]["outputs"] / "tables" / f"{name}.csv")
     new = pd.DataFrame(rows)
     if path.exists():
         old = pd.read_csv(path)
@@ -214,7 +215,7 @@ def run_tuning(ctx, cfg, n_trials=None, timeout=None, n_jobs=1):
         run_supervised(TASK, ["mlp"], ctx, cfg)
     base_pipe = joblib.load(base_art)
     base_p = base_pipe.predict_proba(Xva)[:, 1]
-    base_row = pd.read_csv(ROOT / cfg["paths"]["outputs"] / "tables" / f"baseline_{TASK}_results.csv").query("model == 'mlp'")
+    base_row = pd.read_csv(table_path(f"baseline_{TASK}_results", cfg)).query("model == 'mlp'")
 
     # ---- tuned: single seed, then seed-averaged ensemble, both with the SAME best parameters and the fixed 0.5 threshold
     n_seeds = t["n_seeds_final"]
@@ -245,7 +246,9 @@ def run_tuning(ctx, cfg, n_trials=None, timeout=None, n_jobs=1):
                    "n_pruned": int(sum(tr.state == optuna.trial.TrialState.PRUNED for tr in study.trials)),
                    "params": params, "hidden_layer_sizes": list(params_to_mlp_kwargs(params, t["max_iter"])["hidden_layer_sizes"]),
                    "max_iter": t["max_iter"], "n_seeds_final": n_seeds, "decision_threshold": thr, "random_seed": cfg["project"]["seed"]}
-    with open(ROOT / cfg["paths"]["outputs"] / "tables" / "mlp_best_params.json", "w") as f:
+    _bp = table_path("mlp_best_params", cfg) or (ROOT / cfg["paths"]["outputs"] / "tables" / "mlp_best_params.json")
+    _bp.parent.mkdir(parents=True, exist_ok=True)
+    with open(_bp, "w") as f:
         json.dump(best_record, f, indent=2)
     for name, p_ in (("mlp_baseline", base_p), ("mlp_tuned", ens_p)):
         save_table(pd.DataFrame(confusion(yva, p_, thr), index=["actual_0", "actual_1"], columns=["pred_0", "pred_1"]),
@@ -341,7 +344,7 @@ def _fig_threshold(y, p, cfg):
 
 def _fig_loss(base_pipe, tuned_pipe, cfg):
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
-    b = base_pipe.named_steps["model"]
+    b = base_pipe.named_steps["model"].estimators_[0]   # the wrapper holds the fitted nets; the curve lives on one of them
     ax.plot(b.loss_curve_, label="baseline - training loss")
     t = tuned_pipe.named_steps["model"].estimators_[0]
     ax.plot(t.loss_curve_, label="tuned - training loss")

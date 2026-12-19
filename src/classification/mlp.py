@@ -32,7 +32,7 @@ def params_to_mlp_kwargs(p, max_iter=300):
     )
 
 
-class SeedAveragedMLP(BaseEstimator, ClassifierMixin):
+class SeedAveragedMLP(ClassifierMixin, BaseEstimator):
     def __init__(self, hidden_layer_sizes=(100,), activation="relu", alpha=1e-4, learning_rate_init=1e-3,
                  batch_size=256, early_stopping=True, n_iter_no_change=10, max_iter=300, n_seeds=1, random_state=42):
         self.hidden_layer_sizes = hidden_layer_sizes
@@ -66,6 +66,12 @@ class SeedAveragedMLP(BaseEstimator, ClassifierMixin):
 
     def predict(self, X):
         return self.classes_[np.argmax(self.predict_proba(X), axis=1)]
+
+    def decision_function(self, X):
+        # sklearn's roc_auc / average_precision scorers take decision_function when it exists; without this they
+        # hand predict_proba's 2-column output straight to roc_auc_score and every CV score comes back NaN.
+        proba = self.predict_proba(X)
+        return proba[:, 1] if getattr(proba, "ndim", 1) == 2 else proba
 
     @property
     def n_iter_(self):

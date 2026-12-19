@@ -14,6 +14,8 @@ PAIRS = {
         "xgboost":             ("classification_xgboost_baseline", "models/xgboost_classification_best"),
         "decision_tree":       ("classification_decision_tree_baseline", "classification_decision_tree_tuned"),
         "svm":                 ("classification_svm*_baseline", "classification_svm*_tuned"),
+        # the MLP tuner saves a bundle (pipeline + threshold + params), not a bare pipeline; load() unwraps it
+        "mlp":                 ("classification_mlp_baseline", "classification_mlp_tuned_bundle"),
     },
     "regression": {
         # the three best by validation MAE: mlp 13.342, elastic_net 14.021, huber 14.088
@@ -22,12 +24,21 @@ PAIRS = {
         "elastic_net":   ("regression_elastic_net_baseline", "regression_elastic_net_tuned"),
         "huber":         ("regression_huber_baseline", "regression_huber_tuned"),
         "random_forest": ("regression_random_forest_baseline", "regression_random_forest_tuned"),
+        "xgboost_regressor": ("regression_xgboost_regressor_baseline", "regression_xgboost_regressor_tuned"),
+        "catboost":          ("regression_catboost_baseline", "models/catboost_regression_best"),
+        "decision_tree":     ("regression_decision_tree_baseline", "regression_decision_tree_tuned"),
+        "svr":               ("regression_svr*_baseline", "regression_svr*_tuned"),
     },
 }
 
 def load(pattern):
     hits = glob.glob(str(ROOT / "artifacts" / (pattern + ".joblib")))
-    return joblib.load(hits[0]) if hits else None
+    if not hits:
+        return None
+    obj = joblib.load(hits[0])
+    if isinstance(obj, dict) and "pipeline" in obj:     # the MLP tuner saves a bundle, not a bare pipeline
+        return obj["pipeline"]
+    return obj
 
 def score(task, model, df, y):
     names = getattr(model, "feature_names_in_", None)
